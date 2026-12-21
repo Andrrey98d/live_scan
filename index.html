@@ -56,6 +56,16 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .q{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:0 6px;margin-right:4px;color:#000}
 .q0{background:#7ee2a8}.q1{background:#c9e27e}.q2{background:#f2c46b}.q3{background:#f08a7e}
 #mEmpty{font-size:14px;color:#ccc;margin:0 0 8px}
+#mList button{display:flex;gap:10px;align-items:center;width:100%;background:none;border:0;color:#fff;text-align:start;padding:0;min-height:44px}
+#mList .go{margin-left:auto;font-size:24px;opacity:.6;padding:0 4px}
+#fList{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:8px}
+#fList li{display:flex;gap:10px;align-items:center}
+#fList .sw{width:36px;height:36px}
+#fList b{display:block;font-size:15px;line-height:1.25}
+#fList small{color:#bbb;font-size:13px}
+#fList small.ok{color:#7ee2a8;font-weight:600}
+.tgrid{display:flex;flex-wrap:wrap;gap:6px;max-height:48vh;overflow:auto;margin-top:10px}
+.mini.hi{background:#fff;color:#000;border-color:#fff}
 /* sheet */
 #sheet{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#141416;border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 16px);max-height:72vh;overflow:auto;transform:translateY(105%);transition:transform .25s ease}
 #sheet.open{transform:none}
@@ -140,6 +150,11 @@ dialog a{color:#fff}
     </div>
   </div>
 
+  <div id="findPanel" class="panel glass" hidden>
+    <ul id="fList"></ul>
+    <div class="row"><button class="btn" id="fBack" type="button">← Назад к цвету</button></div>
+  </div>
+
   <div class="ctrl">
     <button class="small" id="freeze" type="button" aria-pressed="false"><span class="icon glass"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></span><span id="freezeLbl">Пауза</span></button>
     <button class="shutter" id="shoot" type="button" aria-label="Спросить Claude, что это">?</button>
@@ -160,7 +175,7 @@ dialog a{color:#fff}
 
 <dialog id="pdlg">
   <h2>Мои краски</h2>
-  <p>Отметь, какие есть. Для точности: сделай выкраску густым слоем, наведи на неё в режиме «Цвет» и нажми «Скан» у этой краски.</p>
+  <p>Отметь, какие есть. Для точности: смешай краску с белилами 1:1, наведи на мазок в режиме «Цвет» и нажми «Скан». Белила — основа всех смесей.</p>
   <ul id="pList" style="margin-top:10px"></ul>
   <div class="add">
     <input id="newName" type="text" placeholder="Новая краска" autocomplete="off" aria-label="Название новой краски">
@@ -170,6 +185,13 @@ dialog a{color:#fff}
     <button class="btn" id="pReset" type="button">Сбросить</button>
     <button class="btn pri" id="pDone" type="button">Готово</button>
   </div>
+</dialog>
+
+<dialog id="tdlg">
+  <div style="display:flex;gap:10px;align-items:center"><div class="sw" id="tSw"></div><h2 style="margin:0">Какая это краска?</h2></div>
+  <p>Запомню, как выглядит её кювета.</p>
+  <div class="tgrid" id="tList"></div>
+  <div class="row" style="margin-top:12px"><button class="btn" id="tCancel" type="button">Отмена</button></div>
 </dialog>
 
 <dialog id="dlg">
@@ -251,6 +273,18 @@ function draw(){
   } else if (mode === 'txt') {
     ctx.fillStyle = 'rgba(255,90,78,.28)'; ctx.strokeStyle = 'rgba(255,90,78,.9)'; ctx.lineWidth = 1.5;
     for (const w of words) { ctx.fillRect(w.r.x, w.r.y, w.r.w, w.r.h); ctx.strokeRect(w.r.x, w.r.y, w.r.w, w.r.h); }
+  } else if (mode === 'find' && find && vid.videoWidth) {
+    const m = map();
+    ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(0, 0, innerWidth, innerHeight);
+    for (const it of find.items) {
+      const b = find.boxes[it.paint.id]; if (!b || !b.ok) continue;
+      const r = toScreen([b.x, b.y, b.w, b.h], m), x = r.x - 6, y = r.y - 6, w = r.w + 12, h = r.h + 12;
+      ctx.save(); rr(x, y, w, h, 14); ctx.clip(); ctx.clearRect(x, y, w, h); ctx.restore();
+      ctx.lineWidth = 4; ctx.strokeStyle = '#ff5a4e'; rr(x, y, w, h, 14); ctx.stroke();
+      const t = `${it.paint.name} · ${it.parts}`, tw = ctx.measureText(t).width + 18, ty = Math.max(y - 34, 4);
+      ctx.fillStyle = '#ff5a4e'; rr(x, ty, tw, 28, 14); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.fillText(t, x + 9, ty + 19);
+    }
   } else if (mode === 'col' && vid.videoWidth) {
     const m = map(), p = samplePoint(), x = m.ox + p.x * m.s, y = m.oy + p.y * m.s, r = Math.max(14, p.r * m.s);
     ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.beginPath(); ctx.arc(x, y, r + 3, 0, 7); ctx.stroke();
@@ -341,42 +375,79 @@ let paints = [];
 function loadPaints(){
   try { paints = JSON.parse(store.get('paints', 'null')); } catch { paints = null; }
   if (!Array.isArray(paints)) paints = PRESETS.map(([n, h], i) => ({ id: 'p' + i, name: n, hex: h, have: true, scanned: false }));
+  if (!paints.some(p => p.base)) paints.unshift({ id: 'white', name: 'Белила', hex: '#F4F2EC', have: true, scanned: false, base: true });
   prepPaints();
 }
 const savePaints = () => { store.set('paints', JSON.stringify(paints)); prepPaints(); lastMatchLab = null; };
-let prepped = [];
+let prepped = [], white = null;
 function prepPaints(){
-  prepped = paints.filter(p => p.have && /^#[0-9A-F]{6}$/i.test(p.hex)).map(p => ({ p, lg: fromHex(p.hex).map(v => Math.log(Math.max(0.004, lin(v)))) }));
+  const ok = p => p.have && /^#[0-9A-F]{6}$/i.test(p.hex), w = paints.find(p => p.base);
+  white = w && ok(w) ? { p: w, ks: ksOf(w.hex) } : null;
+  prepped = paints.filter(p => !p.base && ok(p)).map(p => ({ p, ks: paintKs(p) }));
 }
-/* watercolor model: transparent layers on white paper; reflectance = exp(a*ln R1 + b*ln R2), a,b = amount of each paint (1 = full strength) */
-const mixLab = (l1, a, l2 = null, b = 0) => labLin(Math.exp(a * l1[0] + b * (l2 ? l2[0] : 0)), Math.exp(a * l1[1] + b * (l2 ? l2[1] : 0)), Math.exp(a * l1[2] + b * (l2 ? l2[2] : 0)));
-const mixHex = (l1, a, l2 = null, b = 0) => hex([0, 1, 2].map(i => unlin(Math.exp(a * l1[i] + b * (l2 ? l2[i] : 0)))));
+/* a scanned swatch is a 1:1 mix with white, so the paint's own K/S = 2·K/S(swatch) − K/S(white) */
+const whiteKs = () => white ? white.ks : ksOf('#F4F2EC');
+const paintKs = p => p.tint ? ksOf(p.tint).map((v, i) => Math.max(0.0005, 2 * v - whiteKs()[i])) : ksOf(p.hex);
+function setTint(p, h){
+  p.tint = h; p.scanned = true; p.have = true;
+  p.hex = hex(paintKs(p).map(k => unlin(kmR(k)))); /* show the estimated full-strength color */
+}
+/* Kubelka–Munk (single constant) for mixing with white as the base: K/S of a mix = weighted sum of each paint's K/S */
+const ksOf = h => fromHex(h).map(v => { const R = Math.min(0.995, Math.max(0.01, lin(v))); return (1 - R) ** 2 / (2 * R); });
+const kmR = k => 1 + k - Math.sqrt(k * k + 2 * k);
+function kmMix(fw, A, fa, B = null, fb = 0){
+  const o = [0, 0, 0];
+  for (let i = 0; i < 3; i++) o[i] = kmR((white ? fw * white.ks[i] : 0) + fa * A.ks[i] + (B ? fb * B.ks[i] : 0));
+  return o;
+}
+const kmLab = (...a) => { const r = kmMix(...a); return labLin(r[0], r[1], r[2]); };
+const kmHex = (...a) => hex(kmMix(...a).map(unlin));
 function findMatches(rgb){
-  const T = lab(rgb), out = [];
+  const T = lab(rgb), out = [], W = !!white;
   for (const P of prepped) {
-    let best = { d: 1e9 };
-    for (let a = 0.05; a <= 1.3; a += 0.025) { const d = dE(mixLab(P.lg, a), T); if (d < best.d) best = { d, a }; }
-    out.push({ d: best.d, score: best.d, A: P, a: best.a });
+    let best = { d: dE(kmLab(0, P, 1), T), f: 1 };
+    if (W) for (let f = 0.01; f < 1; f += 0.01) { const d = dE(kmLab(1 - f, P, f), T); if (d < best.d) best = { d, f }; }
+    out.push({ d: best.d, score: best.d, A: P, fa: best.f, fb: 0, fw: 1 - best.f });
   }
-  const G = []; for (let a = 0.04; a <= 1.2; a += 0.08) G.push(a);
   for (let i = 0; i < prepped.length; i++) for (let j = i + 1; j < prepped.length; j++) {
     const P = prepped[i], Q = prepped[j];
     let best = { d: 1e9 };
-    for (const a of G) for (const b of G) { const d = dE(mixLab(P.lg, a, Q.lg, b), T); if (d < best.d) best = { d, a, b }; }
-    for (let k = 0; k < 2; k++) for (const da of [-0.04, -0.02, 0, 0.02, 0.04]) for (const db of [-0.04, -0.02, 0, 0.02, 0.04]) { /* refine */
-      const a = best.a + da, b = best.b + db; if (a <= 0 || b <= 0) continue;
-      const d = dE(mixLab(P.lg, a, Q.lg, b), T); if (d < best.d) best = { d, a, b };
+    for (let a = 0.02; a < 1; a += 0.04) { const d = dE(kmLab(0, P, a, Q, 1 - a), T); if (d < best.d) best = { d, a, b: 1 - a }; }
+    if (W) {
+      for (let a = 0.04; a < 1; a += 0.04) for (let b = 0.04; a + b < 1; b += 0.04) { const d = dE(kmLab(1 - a - b, P, a, Q, b), T); if (d < best.d) best = { d, a, b }; }
+      for (let k = 0; k < 2; k++) for (const da of [-0.02, -0.01, 0, 0.01, 0.02]) for (const db of [-0.02, -0.01, 0, 0.01, 0.02]) {
+        const a = best.a + da, b = best.b + db; if (a <= 0 || b <= 0 || a + b > 1) continue;
+        const d = dE(kmLab(1 - a - b, P, a, Q, b), T); if (d < best.d) best = { d, a, b };
+      }
     }
     const r = best.a / (best.a + best.b);
-    if (r < 0.12 || r > 0.88) continue; /* basically one paint */
-    out.push({ d: best.d, score: best.d + 1.5, A: P, a: best.a, B: Q, b: best.b });
+    if (r < 0.1 || r > 0.9) continue; /* basically one paint */
+    out.push({ d: best.d, score: best.d + 1.5, A: P, fa: best.a, B: Q, fb: best.b, fw: Math.max(0, 1 - best.a - best.b) });
   }
   out.sort((x, y) => x.score - y.score);
   return out.slice(0, 3);
 }
-const RATIOS = [[1, 1], [2, 1], [3, 1], [4, 1], [1, 2], [1, 3], [1, 4], [3, 2], [2, 3]];
-function ratio(a, b){ const r = a / (a + b); let best = RATIOS[0], d = 9; for (const q of RATIOS) { const x = Math.abs(q[0] / (q[0] + q[1]) - r); if (x < d) { d = x; best = q; } } return best.join(':'); }
-const strength = s => s >= 0.85 ? 'густо' : s >= 0.55 ? 'средне' : s >= 0.3 ? 'с водой' : 'очень жидко';
+/* fractions -> small whole parts, e.g. 0.7 / 0.2 / 0.1 -> 7 : 2 : 1 */
+function parts(fr){
+  let best = null;
+  for (let N = 2; N <= 20; N++) {
+    const p = fr.map(f => f > 0 ? Math.max(1, Math.round(f * N)) : 0), s = p.reduce((a, b) => a + b, 0);
+    const err = fr.reduce((e, f, i) => e + Math.abs(f - p[i] / s), 0);
+    if (!best || err < best.err - 0.02) best = { p, err };
+    if (err < 0.04) break;
+  }
+  return best.p;
+}
+function recipe(m){
+  const items = [];
+  if (white && m.fw > 0.005) items.push({ paint: white.p, f: m.fw, base: true });
+  items.push({ paint: m.A.p, f: m.fa });
+  if (m.B) items.push({ paint: m.B.p, f: m.fb });
+  const p = parts(items.map(x => x.f));
+  items.forEach((x, i) => x.parts = p[i]);
+  return items;
+}
+const plural = n => n % 10 === 1 && n % 100 !== 11 ? 'часть' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'части' : 'частей';
 const quality = d => d < 3 ? [0, 'точно'] : d < 6 ? [1, 'близко'] : d < 12 ? [2, 'примерно'] : [3, 'далеко'];
 
 /* ---------- color sampling ---------- */
@@ -390,8 +461,8 @@ function samplePoint(){
   const sy = Math.max(top + 40, (top + bot) / 2);
   return { x: (innerWidth / 2 - m.ox) / m.s, y: Math.min(vh - r, Math.max(r, (sy - m.oy) / m.s)), r };
 }
-function rawSample(){
-  const p = samplePoint(), d = p.r * 2;
+function rawSample(pt){
+  const sp = samplePoint(), p = pt ? { x: pt.x, y: pt.y, r: sp.r } : sp, d = p.r * 2;
   cv.width = d; cv.height = d;
   cvx.drawImage(vid, p.x - p.r, p.y - p.r, d, d, 0, 0, d, d);
   const px = cvx.getImageData(0, 0, d, d).data, list = [];
@@ -434,17 +505,122 @@ function renderMatches(list){
   $('mEmpty').hidden = !!prepped.length;
   if (!prepped.length) { $('mEmpty').textContent = 'Отметь свои краски в «Мои краски».'; return; }
   for (const m of list) {
-    const li = document.createElement('li'), pair = document.createElement('div'), i1 = document.createElement('i'), i2 = document.createElement('i'), t = document.createElement('div'), b = document.createElement('b'), s = document.createElement('small'), q = document.createElement('span');
-    pair.className = 'pair'; i1.style.background = col.hex; i2.style.background = mixHex(m.A.lg, m.a, m.B?.lg, m.b || 0);
-    i1.title = 'нужный'; i2.title = 'получится';
+    const items = recipe(m);
+    const li = document.createElement('li'), btn = document.createElement('button'), pair = document.createElement('div'), i1 = document.createElement('i'), i2 = document.createElement('i'), t = document.createElement('div'), b = document.createElement('b'), s = document.createElement('small'), q = document.createElement('span'), go = document.createElement('span');
+    btn.type = 'button';
+    pair.className = 'pair'; i1.style.background = col.hex; i2.style.background = kmHex(m.fw, m.A, m.fa, m.B, m.fb);
     pair.append(i1, i2);
-    b.textContent = m.B ? `${m.A.p.name} + ${m.B.p.name} ${ratio(m.a, m.b)}` : m.A.p.name;
+    b.textContent = items.map(x => `${x.paint.name} ${x.parts}`).join(' · ');
     const [qi, qt] = quality(m.d); q.className = 'q q' + qi; q.textContent = qt;
-    s.append(q, strength(m.B ? m.a + m.b : m.a));
-    li.title = 'Слева нужный цвет, справа что получится';
-    t.append(b, s); li.append(pair, t); ul.append(li);
+    s.append(q, 'найти в наборе');
+    go.className = 'go'; go.textContent = '›';
+    t.append(b, s); btn.append(pair, t, go);
+    btn.setAttribute('aria-label', 'Найти в наборе: ' + b.textContent);
+    btn.addEventListener('click', () => startFind(items));
+    li.append(btn); ul.append(li);
   }
 }
+
+/* ---------- find paints in the set ---------- */
+let find = null, teachPt = null, teachHex = '';
+const fc = document.createElement('canvas'), fcx = fc.getContext('2d', { willReadFrequently: true });
+function startFind(items){
+  find = { items, boxes: {} };
+  mode = 'find';
+  $('colorPanel').hidden = true; $('findPanel').hidden = false;
+  if (frozen) setFrozen(false);
+  renderFindList(); draw();
+  chip('Наведи камеру на набор красок', 2500);
+}
+function stopFind(){
+  find = null; $('findPanel').hidden = true;
+  if (mode === 'find') { mode = 'col'; $('colorPanel').hidden = false; lastMatchLab = null; }
+  draw();
+}
+$('fBack').addEventListener('click', stopFind);
+function renderFindList(){
+  const ul = $('fList'); ul.textContent = '';
+  for (const it of find.items) {
+    const li = document.createElement('li'), sw = document.createElement('div'), d = document.createElement('div'), b = document.createElement('b'), s = document.createElement('small');
+    sw.className = 'sw'; sw.style.background = it.paint.pan || it.paint.hex;
+    b.textContent = `${it.paint.name} — ${it.parts} ${plural(it.parts)}`;
+    s.id = 'fs_' + it.paint.id; s.textContent = it.base ? 'основа' : 'ищу…';
+    d.append(b, s); li.append(sw, d); ul.append(li);
+  }
+  renderFindStatus();
+}
+function renderFindStatus(){
+  if (!find) return;
+  for (const it of find.items) {
+    if (it.base) continue;
+    const s = $('fs_' + it.paint.id); if (!s) continue;
+    const ok = find.boxes[it.paint.id]?.ok;
+    s.textContent = ok ? '✓ вижу' : it.paint.pan ? 'ищу…' : 'ищу… нажми на кювету, чтобы показать';
+    s.className = ok ? 'ok' : '';
+  }
+}
+async function findStep(){
+  if (mode !== 'find' || frozen || !find) return;
+  const vw = vid.videoWidth, vh = vid.videoHeight, W = 160, H = Math.round(W * vh / vw), n = W * H, k = vw / W;
+  fc.width = W; fc.height = H; fcx.drawImage(vid, 0, 0, W, H);
+  const px = fcx.getImageData(0, 0, W, H).data, L = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    let r = lin(px[i * 4]), g = lin(px[i * 4 + 1]), b = lin(px[i * 4 + 2]);
+    if (gains) { r = Math.min(1, r * gains[0]); g = Math.min(1, g * gains[1]); b = Math.min(1, b * gains[2]); }
+    const l = labLin(r, g, b); L[i * 3] = l[0]; L[i * 3 + 1] = l[1]; L[i * 3 + 2] = l[2];
+  }
+  const mask = new Uint8Array(n), seen = new Uint8Array(n), q = new Int32Array(n);
+  for (const it of find.items) {
+    if (it.base) continue;
+    const T = lab(fromHex(it.paint.pan || it.paint.hex)), thr = it.paint.pan ? 10 : 14;
+    for (let i = 0; i < n; i++) mask[i] = Math.hypot(L[i * 3] - T[0], L[i * 3 + 1] - T[1], L[i * 3 + 2] - T[2]) < thr ? 1 : 0;
+    seen.fill(0);
+    let best = null;
+    for (let s0 = 0; s0 < n; s0++) {
+      if (!mask[s0] || seen[s0]) continue;
+      let h = 0, t = 0, x0 = W, y0 = H, x1 = 0, y1 = 0;
+      q[t++] = s0; seen[s0] = 1;
+      while (h < t) {
+        const c = q[h++], x = c % W, y = (c / W) | 0;
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+        if (x > 0 && mask[c - 1] && !seen[c - 1]) { seen[c - 1] = 1; q[t++] = c - 1; }
+        if (x < W - 1 && mask[c + 1] && !seen[c + 1]) { seen[c + 1] = 1; q[t++] = c + 1; }
+        if (y > 0 && mask[c - W] && !seen[c - W]) { seen[c - W] = 1; q[t++] = c - W; }
+        if (y < H - 1 && mask[c + W] && !seen[c + W]) { seen[c + W] = 1; q[t++] = c + W; }
+      }
+      const bw = x1 - x0 + 1, bh = y1 - y0 + 1, fill = t / (bw * bh);
+      if (t < n * 0.003 || t > n * 0.2 || fill < 0.35 || bw > bh * 4 || bh > bw * 4) continue; /* pan-sized, pan-shaped blobs only */
+      if (!best || t > best.t) best = { t, x: x0 * k, y: y0 * k, w: bw * k, h: bh * k };
+    }
+    const prev = find.boxes[it.paint.id];
+    if (best) find.boxes[it.paint.id] = prev?.ok
+      ? { ok: true, miss: 0, x: prev.x * 0.5 + best.x * 0.5, y: prev.y * 0.5 + best.y * 0.5, w: prev.w * 0.5 + best.w * 0.5, h: prev.h * 0.5 + best.h * 0.5 }
+      : { ok: true, miss: 0, x: best.x, y: best.y, w: best.w, h: best.h };
+    else if (prev && ++prev.miss > 4) prev.ok = false;
+  }
+  renderFindStatus(); draw();
+  await sleep(120);
+}
+function openTeach(){
+  if (!find) return;
+  setFrozen(true);
+  const L = rawSample(teachPt).map((v, i) => gains ? Math.min(1, v * gains[i]) : v);
+  teachHex = hex(L.map(unlin));
+  $('tSw').style.background = teachHex;
+  const box = $('tList'); box.textContent = '';
+  const first = find.items.filter(i => !i.base).map(i => i.paint), rest = paints.filter(p => !p.base && !first.includes(p));
+  [...first, ...rest].forEach((p, idx) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'mini' + (idx < first.length ? ' hi' : ''); b.textContent = p.name;
+    b.addEventListener('click', () => {
+      p.pan = teachHex; savePaints(); $('tdlg').close();
+      if (find) { delete find.boxes[p.id]; renderFindList(); }
+      setFrozen(false); chip('Запомнил кювету: ' + p.name, 1800);
+    });
+    box.append(b);
+  });
+  $('tdlg').showModal();
+}
+$('tCancel').addEventListener('click', () => { $('tdlg').close(); setFrozen(false); });
 
 /* ---------- paints dialog ---------- */
 function drawPaintList(){
@@ -454,11 +630,12 @@ function drawPaintList(){
     cb.type = 'checkbox'; cb.checked = p.have; cb.setAttribute('aria-label', 'Есть ' + p.name);
     cb.addEventListener('change', () => { p.have = cb.checked; savePaints(); });
     sw.className = 'sw'; sw.style.background = p.hex;
-    sp.textContent = p.name; sm.textContent = p.scanned ? 'отсканирована' : 'цвет примерный'; sp.append(sm);
+    sp.textContent = p.name; sm.textContent = (p.base ? 'основа · ' : '') + (p.scanned ? 'выкраска ✓' : 'цвет примерный') + (p.pan ? ' · кювета ✓' : ''); sp.append(sm);
     sc.type = 'button'; sc.className = 'mini'; sc.textContent = 'Скан';
     sc.addEventListener('click', () => {
       if (!col) { chip('Сначала наведи камеру на выкраску в режиме «Цвет»', 2500); return; }
-      p.hex = col.hex; p.scanned = true; p.have = true; savePaints(); drawPaintList(); chip('Сохранено: ' + p.name, 1500);
+      if (p.base) { p.hex = col.hex; p.scanned = true; p.have = true; } else setTint(p, col.hex);
+      savePaints(); drawPaintList(); chip('Сохранено: ' + p.name, 1500);
     });
     li.append(cb, sw, sp, sc);
     if (p.custom) { const del = document.createElement('button'); del.type = 'button'; del.className = 'mini'; del.textContent = '✕'; del.setAttribute('aria-label', 'Удалить ' + p.name); del.addEventListener('click', () => { paints = paints.filter(x => x !== p); savePaints(); drawPaintList(); }); li.append(del); }
@@ -472,7 +649,8 @@ $('addPaint').addEventListener('click', () => {
   const n = $('newName').value.trim();
   if (!n) { $('newName').focus(); return; }
   if (!col) { chip('Сначала наведи камеру на выкраску в режиме «Цвет»', 2500); return; }
-  paints.push({ id: 'c' + Date.now(), name: n, hex: col.hex, have: true, scanned: true, custom: true });
+  const np = { id: 'c' + Date.now(), name: n, hex: col.hex, have: true, custom: true };
+  setTint(np, col.hex); paints.push(np);
   $('newName').value = ''; savePaints(); drawPaintList();
 });
 $('pReset').addEventListener('click', () => { store.set('paints', 'null'); loadPaints(); drawPaintList(); });
@@ -492,7 +670,7 @@ async function loop(){
   if (running) return; running = true;
   while (true) {
     if (!frozen && vid.readyState >= 2) {
-      try { mode === 'obj' ? await objStep() : mode === 'txt' ? await txtStep() : await colStep(); }
+      try { mode === 'obj' ? await objStep() : mode === 'txt' ? await txtStep() : mode === 'find' ? await findStep() : await colStep(); }
       catch (e) { chip('Ошибка: ' + (e?.message || e)); await sleep(1500); }
     }
     await new Promise(r => requestAnimationFrame(r));
@@ -509,6 +687,7 @@ $('go').addEventListener('click', async () => {
 document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
   mode = b.dataset.m;
   document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  find = null; $('findPanel').hidden = true;
   boxes = []; words = []; chip('');
   $('textPanel').hidden = mode !== 'txt';
   $('colorPanel').hidden = mode !== 'col';
@@ -524,6 +703,12 @@ function setFrozen(f){
 $('freeze').addEventListener('click', () => setFrozen(!frozen));
 $('flip').addEventListener('click', async () => { facing = facing === 'environment' ? 'user' : 'environment'; try { await startCam(); } catch { chip('Не удалось переключить камеру', 2000); } });
 ov.addEventListener('click', e => {
+  if (mode === 'find') {
+    if (!vid.videoWidth) return;
+    const m = map();
+    teachPt = { x: (e.clientX - m.ox) / m.s, y: (e.clientY - m.oy) / m.s };
+    openTeach(); return;
+  }
   if (mode === 'col') {
     if (!vid.videoWidth) return;
     const m = map();
