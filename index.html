@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -12,85 +12,82 @@
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23000'/%3E%3Cpath d='M40 70V40h30M110 40h30v30M140 110v30h-30M70 140H40v-30' stroke='%23fff' stroke-width='10' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='90' cy='90' r='22' fill='%23ff5a4e'/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--acc:#ff5a4e;--ink:#fff;--glass:rgba(20,20,22,.72);--line:rgba(255,255,255,.18)}
+:root{--acc:#ff5a4e;--glass:rgba(20,20,22,.74);--line:rgba(255,255,255,.18)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+html,body{margin:0;height:100%;background:#000;color:#fff;font:16px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
 h1,h2{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0}
+button{font-family:inherit;cursor:pointer}
 #stage{position:fixed;inset:0}
 video,#ov{position:absolute;inset:0;width:100%;height:100%}
 video{object-fit:cover;background:#000}
-#ov{touch-action:manipulation}
-.top{position:fixed;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:3}
-.seg{display:flex;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:4px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.seg button{border:0;background:none;color:#fff;font:600 15px Inter,sans-serif;min-height:40px;padding:0 18px;border-radius:999px}
+.glass{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.top{position:fixed;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 10px) 12px 8px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:3}
+.seg{display:flex;border-radius:999px;padding:4px}
+.seg button{border:0;background:none;color:#fff;font-weight:600;font-size:15px;min-height:40px;padding:0 14px;border-radius:999px}
 .seg button[aria-pressed=true]{background:#fff;color:#000}
-.icon{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--glass);color:#fff;display:grid;place-items:center;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.icon{width:44px;height:44px;border-radius:50%;color:#fff;display:grid;place-items:center;padding:0}
 .icon svg{width:22px;height:22px}
-.chip{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 64px);background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;z-index:3;max-width:90vw;text-align:center;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.chip:empty{display:none}
-.bottom{position:fixed;left:0;right:0;bottom:0;padding:10px 20px calc(env(safe-area-inset-bottom) + 18px);z-index:3;display:flex;flex-direction:column;gap:12px;align-items:stretch}
-.ctrl{display:flex;justify-content:space-between;align-items:center;max-width:420px;width:100%;margin:0 auto}
-.shutter{width:80px;height:80px;border-radius:50%;background:var(--acc);border:5px solid #000;box-shadow:0 0 0 3px #fff;color:#fff;font:700 13px "Space Grotesk",sans-serif;display:grid;place-items:center}
-.small{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:#ddd;background:none;border:0;font-family:inherit;width:72px}
-.small .icon{width:50px;height:50px}
+#chip{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 62px);border-radius:999px;padding:5px 14px;font-size:14px;z-index:3;max-width:92vw;text-align:center}
+#chip:empty{display:none}
+.bottom{position:fixed;left:0;right:0;bottom:0;padding:8px 12px calc(env(safe-area-inset-bottom) + 14px);z-index:3;display:flex;flex-direction:column;gap:10px}
+.panel{border-radius:18px;padding:10px;max-width:560px;width:100%;margin:0 auto}
+.ctrl{display:flex;justify-content:space-between;align-items:center;max-width:360px;width:100%;margin:0 auto}
+.shutter{width:74px;height:74px;border-radius:50%;background:var(--acc);border:5px solid #000;box-shadow:0 0 0 3px #fff;color:#fff;font:700 26px "Space Grotesk",sans-serif;display:grid;place-items:center;padding:0}
+.small{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:#ddd;background:none;border:0;width:64px;padding:0}
+.small .icon{width:48px;height:48px}
 .small[aria-pressed=true] .icon{background:#fff;color:#000}
-#textPanel{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:12px;max-width:640px;width:100%;margin:0 auto;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-#liveText{max-height:24vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;margin:0 0 10px;color:#f4f4f4}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.btn{border:1px solid var(--line);background:rgba(255,255,255,.1);color:#fff;font:600 15px Inter,sans-serif;border-radius:12px;padding:0 16px;min-height:44px}
+#liveText{max-height:22vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;margin:0 0 8px}
+.row{display:flex;gap:6px}
+.btn{flex:1 1 0;border:1px solid var(--line);background:rgba(255,255,255,.1);color:#fff;font-weight:600;font-size:14px;border-radius:12px;padding:0 8px;min-height:42px;white-space:nowrap}
 .btn.pri{background:#fff;color:#000;border-color:#fff}
-.btn:disabled{opacity:.45}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-#sheet{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#141416;border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);max-height:72vh;overflow:auto;transform:translateY(105%);transition:transform .25s ease}
+/* color */
+.cTop{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.sw{width:44px;height:44px;border-radius:10px;border:2px solid #fff;flex:none;background:#777}
+#cName{font:700 18px "Space Grotesk",sans-serif;line-height:1.15}
+#cHex{font-size:13px;color:#bbb}
+#mList{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}
+#mList li{display:flex;gap:10px;align-items:center}
+.pair{display:flex;flex:none}
+.pair i{width:22px;height:34px;display:block;border:1px solid rgba(255,255,255,.4)}
+.pair i:first-child{border-radius:8px 0 0 8px;border-right:0}.pair i:last-child{border-radius:0 8px 8px 0}
+#mList b{display:block;font-size:15px;line-height:1.25}
+#mList small{color:#bbb;font-size:13px}
+.q{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:0 6px;margin-right:4px;color:#000}
+.q0{background:#7ee2a8}.q1{background:#c9e27e}.q2{background:#f2c46b}.q3{background:#f08a7e}
+#mEmpty{font-size:14px;color:#ccc;margin:0 0 8px}
+/* sheet */
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#141416;border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 16px);max-height:72vh;overflow:auto;transform:translateY(105%);transition:transform .25s ease}
 #sheet.open{transform:none}
-#sheet .grab{width:40px;height:5px;border-radius:3px;background:#555;margin:-6px auto 12px}
-#sheet .tag{display:inline-block;background:var(--acc);border-radius:999px;font-size:13px;font-weight:600;padding:2px 10px;margin-bottom:8px}
-#sheet h2{font-size:28px;margin-bottom:8px}
-#sBody{white-space:pre-wrap;color:#e8e8ea;margin:0 0 12px}
-#sFacts{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+#sTitle{font-size:26px;margin-bottom:8px}
+#sBody{white-space:pre-wrap;color:#e6e6e8;margin:0 0 12px}
+#sFacts{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 #sFacts li{border-top:2px solid #333;padding-top:6px}
 #sFacts small{display:block;color:#a3a3ab;font-size:13px}
 #sSrc{color:#a3a3ab;font-size:13px;margin:0 0 12px}
 #sSrc a{color:#fff}
+/* start */
 .start{position:fixed;inset:0;z-index:6;background:#000;display:grid;place-items:center;padding:24px;text-align:center}
-.start .box{max-width:420px}
-.start h1{font-size:42px;margin:18px 0 10px}
-.start p{color:#c8c8cc;margin:0 0 22px}
-.start .frame{width:150px;height:150px;margin:0 auto;position:relative}
-.start .frame i{position:absolute;width:44px;height:44px;border:4px solid #fff}
-.start .frame i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0;border-radius:14px 0 0 0}
-.start .frame i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0;border-radius:0 14px 0 0}
-.start .frame i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0;border-radius:0 0 0 14px}
-.start .frame i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0;border-radius:0 0 14px 0}
-.start .frame b{position:absolute;inset:50px;border-radius:50%;background:var(--acc)}
+.start h1{font-size:44px;margin:0 0 8px}
+.start p{color:#bbb;margin:0 0 22px}
 .start .err{color:var(--acc);margin-top:16px}
-dialog{background:#141416;color:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;width:min(440px,92vw)}
+/* dialogs */
+dialog{background:#141416;color:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;width:min(460px,94vw);max-height:88vh}
 dialog::backdrop{background:rgba(0,0,0,.6)}
-dialog h2{font-size:22px;margin-bottom:12px}
-dialog label{display:block;font-size:14px;color:#c8c8cc;margin:12px 0 4px}
-dialog input,dialog select{width:100%;font:16px Inter,sans-serif;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#000;color:#fff;padding:0 12px}
+dialog h2{font-size:22px;margin-bottom:10px}
+dialog label{display:block;font-size:14px;color:#c8c8cc;margin:10px 0 4px}
+dialog input[type=text],dialog input[type=password],dialog select{width:100%;font:16px Inter,sans-serif;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#000;color:#fff;padding:0 12px}
 dialog p{font-size:13px;color:#a3a3ab;margin:6px 0 0}
 dialog a{color:#fff}
-.seg button{padding:0 14px}
-#colorPanel{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:10px;max-width:640px;width:100%;margin:0 auto;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-.cTop{display:flex;gap:10px;align-items:center;margin-bottom:8px}
-#cSw{width:48px;height:48px;border-radius:12px;border:2px solid #fff;flex:none;background:#888}
-#cHex{font:700 20px "Space Grotesk",sans-serif;line-height:1.1}
-#cName,#cMeta{font-size:13px;color:#c8c8cc;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sws{display:flex;gap:6px;overflow-x:auto;margin-bottom:6px;scroll-snap-type:x mandatory;scrollbar-width:none}
-.sws::-webkit-scrollbar{display:none}
-.sws button{flex:none;width:34px;height:34px;border-radius:9px;border:1px solid rgba(255,255,255,.35);scroll-snap-align:start}
-.swl{font-size:12px;color:#a3a3ab;margin:0 0 3px}
-.cRow{display:flex;gap:6px}
-.cRow .btn{flex:1 1 0;min-height:40px;padding:0 4px;font-size:13px;white-space:nowrap}
-#cCal{font-size:12px;color:#a3a3ab;margin:6px 0 0;line-height:1.3}
-#cCal button{background:none;border:0;color:#fff;text-decoration:underline;font:inherit;padding:0 4px;min-height:32px}
-.plist{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px}
-.plist li{display:flex;gap:12px;align-items:center}
-.plist i{width:48px;height:48px;border-radius:10px;flex:none;border:1px solid #444}
-.plist b{display:block}
-.plist small{color:#a3a3ab;font-size:13px}
-.plist h3{font:700 16px "Space Grotesk",sans-serif;margin:6px 0 0}
+#pList{list-style:none;margin:0;padding:0;max-height:52vh;overflow:auto}
+#pList li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #2a2a2f}
+#pList input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--acc)}
+#pList .sw{width:34px;height:34px;border-width:1px}
+#pList span{flex:1;font-size:15px}
+#pList span small{display:block;color:#8d8d95;font-size:12px}
+.mini{border:1px solid var(--line);background:rgba(255,255,255,.08);color:#fff;border-radius:10px;min-height:36px;padding:0 10px;font-size:13px;font-weight:600}
+.add{display:flex;gap:6px;margin-top:10px}
+.add input{flex:1}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){#sheet{transition:none}}
 </style>
@@ -98,100 +95,103 @@ dialog a{color:#fff}
 <body>
 
 <div class="start" id="start">
-  <div class="box">
-    <div class="frame"><i></i><i></i><i></i><i></i><b></b></div>
+  <div>
     <h1>Live Scan</h1>
-    <p>Point your camera at things. Objects get labelled live, text is read as you move. Tap a label for info, or tap the red button to ask Claude about anything in view.</p>
-    <button class="btn pri" id="go" type="button" style="min-width:200px">Start camera</button>
+    <p>Объекты, текст и цвет — прямо с камеры.</p>
+    <button class="btn pri" id="go" type="button" style="min-width:220px;flex:none">Включить камеру</button>
     <p class="err" id="startErr" role="alert"></p>
   </div>
 </div>
 
 <div id="stage">
   <video id="vid" playsinline muted autoplay></video>
-  <canvas id="ov" aria-label="Camera view with detected objects and text"></canvas>
+  <canvas id="ov" aria-label="Изображение с камеры"></canvas>
 </div>
 
 <div class="top">
-  <div class="seg" role="group" aria-label="Scan mode">
-    <button type="button" data-m="obj" aria-pressed="true">Objects</button>
-    <button type="button" data-m="txt" aria-pressed="false">Text</button>
-    <button type="button" data-m="col" aria-pressed="false">Color</button>
+  <div class="seg glass" role="group" aria-label="Режим">
+    <button type="button" data-m="obj" aria-pressed="true">Объекты</button>
+    <button type="button" data-m="txt" aria-pressed="false">Текст</button>
+    <button type="button" data-m="col" aria-pressed="false">Цвет</button>
   </div>
-  <button class="icon" id="gear" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  <button class="icon glass" id="gear" type="button" aria-label="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
 </div>
-<div class="chip" id="chip" role="status"></div>
+<div id="chip" class="glass" role="status"></div>
 
 <div class="bottom">
-  <div id="textPanel" hidden>
-    <p id="liveText">Point at some text…</p>
+  <div id="textPanel" class="panel glass" hidden>
+    <p id="liveText">Наведи на текст…</p>
     <div class="row">
-      <button class="btn" id="copy" type="button">Copy</button>
-      <button class="btn pri" id="explain" type="button">Explain with Claude</button>
+      <button class="btn" id="copy" type="button">Копировать</button>
+      <button class="btn pri" id="explain" type="button">Объяснить</button>
     </div>
   </div>
-  <div id="colorPanel" hidden>
+
+  <div id="colorPanel" class="panel glass" hidden>
     <div class="cTop">
-      <div id="cSw"></div>
-      <div><div id="cHex">#——————</div><div id="cName">Aim the circle at a color</div><div id="cMeta"></div></div>
+      <div class="sw" id="cSw"></div>
+      <div><div id="cName">—</div><div id="cHex"></div></div>
     </div>
-    <p class="swl">Goes with (tap to copy)</p>
-    <div class="sws" id="cHarm"></div>
-    <p class="swl" id="palLbl" hidden>My palette (tap to load)</p>
-    <div class="sws" id="cPal"></div>
-    <div class="cRow">
-      <button class="btn" id="cSave" type="button">+ Save</button>
-      <button class="btn" id="cCopy" type="button">Copy HEX</button>
-      <button class="btn pri" id="cMatch" type="button">Match paint</button>
-      <button class="btn" id="cWhite" type="button">White ref</button>
+    <ul id="mList"></ul>
+    <p id="mEmpty" hidden></p>
+    <div class="row">
+      <button class="btn" id="cWhite" type="button">Бумага = белый</button>
+      <button class="btn pri" id="cPaints" type="button">Мои краски</button>
     </div>
-    <p id="cCal"></p>
   </div>
+
   <div class="ctrl">
-    <button class="small" id="freeze" type="button" aria-pressed="false"><span class="icon"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></span><span id="freezeLbl">Freeze</span></button>
-    <button class="shutter" id="shoot" type="button" aria-label="Ask Claude what this is">ASK</button>
-    <button class="small" id="flip" type="button"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9 13a3 3 0 0 1 5-2l1 1M15 13a3 3 0 0 1-5 2l-1-1"/></svg></span>Flip</button>
+    <button class="small" id="freeze" type="button" aria-pressed="false"><span class="icon glass"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></span><span id="freezeLbl">Пауза</span></button>
+    <button class="shutter" id="shoot" type="button" aria-label="Спросить Claude, что это">?</button>
+    <button class="small" id="flip" type="button"><span class="icon glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9 13a3 3 0 0 1 5-2l1 1M15 13a3 3 0 0 1-5 2l-1-1"/></svg></span>Камера</button>
   </div>
 </div>
 
-<section id="sheet" aria-live="polite" aria-label="Details">
-  <div class="grab"></div>
-  <span class="tag" id="sTag"></span>
+<section id="sheet" aria-live="polite" aria-label="Подробности">
   <h2 id="sTitle"></h2>
   <p id="sBody"></p>
   <ul id="sFacts"></ul>
-  <ul class="plist" id="sList"></ul>
   <p id="sSrc"></p>
   <div class="row">
-    <button class="btn pri" id="sAsk" type="button">Ask Claude for more</button>
-    <button class="btn" id="sClose" type="button">Close</button>
+    <button class="btn pri" id="sAsk" type="button">Подробнее</button>
+    <button class="btn" id="sClose" type="button">Закрыть</button>
   </div>
 </section>
 
+<dialog id="pdlg">
+  <h2>Мои краски</h2>
+  <p>Отметь, какие есть. Для точности: сделай выкраску густым слоем, наведи на неё в режиме «Цвет» и нажми «Скан» у этой краски.</p>
+  <ul id="pList" style="margin-top:10px"></ul>
+  <div class="add">
+    <input id="newName" type="text" placeholder="Новая краска" autocomplete="off" aria-label="Название новой краски">
+    <button class="mini" id="addPaint" type="button">+ с камеры</button>
+  </div>
+  <div class="row" style="margin-top:12px">
+    <button class="btn" id="pReset" type="button">Сбросить</button>
+    <button class="btn pri" id="pDone" type="button">Готово</button>
+  </div>
+</dialog>
+
 <dialog id="dlg">
-  <form method="dialog" id="setForm">
-    <h2>Settings</h2>
-    <label for="key">Claude API key (optional)</label>
+  <form method="dialog">
+    <h2>Настройки</h2>
+    <label for="key">Ключ Claude API</label>
     <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
-    <p>Needed only for the red ASK button and "Explain". Get one at <a href="https://platform.claude.com/" target="_blank" rel="noopener">platform.claude.com</a>; usage is billed there. The key is stored only on this phone.</p>
-    <label for="model">Claude model</label>
+    <p>Нужен только для «?» и «Объяснить». Хранится только на телефоне. <a href="https://platform.claude.com/" target="_blank" rel="noopener">platform.claude.com</a></p>
+    <label for="model">Модель</label>
     <select id="model">
-      <option value="claude-sonnet-5-5">Sonnet 5.5 (best answers)</option>
-      <option value="claude-haiku-5-5">Haiku 5.5 (faster, cheaper)</option>
+      <option value="claude-sonnet-5-5">Sonnet 5.5 — точнее</option>
+      <option value="claude-haiku-5-5">Haiku 5.5 — быстрее, дешевле</option>
     </select>
-    <label for="lang">Text language</label>
+    <label for="lang">Язык текста</label>
     <select id="lang">
-      <option value="eng">English</option>
-      <option value="eng+ukr">English + Ukrainian</option>
-      <option value="eng+rus">English + Russian</option>
-      <option value="eng+deu">English + German</option>
-      <option value="eng+fra">English + French</option>
-      <option value="eng+spa">English + Spanish</option>
-      <option value="eng+pol">English + Polish</option>
+      <option value="rus+eng">Русский + английский</option>
+      <option value="ukr+eng">Украинский + английский</option>
+      <option value="eng">Английский</option>
     </select>
-    <div class="row" style="margin-top:18px">
-      <button class="btn pri" value="save" type="submit">Save</button>
-      <button class="btn" value="cancel" type="submit" formnovalidate>Cancel</button>
+    <div class="row" style="margin-top:16px">
+      <button class="btn" value="cancel" type="submit">Отмена</button>
+      <button class="btn pri" value="save" type="submit">Сохранить</button>
     </div>
   </form>
 </dialog>
@@ -207,11 +207,12 @@ const store = {
   get(k, d){ try { const v = localStorage.getItem('livescan.' + k); return v === null ? d : v; } catch { return d; } },
   set(k, v){ try { localStorage.setItem('livescan.' + k, v); } catch {} }
 };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 let mode = 'obj', frozen = false, facing = 'environment', stream = null;
-let model = null, worker = null, workerLang = '', loadingOCR = null;
+let model = null, modelP = null, worker = null, workerLang = '', loadingOCR = null;
 let boxes = [], words = [], lastText = '', sheetCtx = null, running = false;
-
-const chip = t => { $('chip').textContent = t || ''; };
+let chipT = 0;
+const chip = (t, ms) => { $('chip').textContent = t || ''; clearTimeout(chipT); if (t && ms) chipT = setTimeout(() => $('chip').textContent = '', ms); };
 
 /* ---------- camera ---------- */
 async function startCam(){
@@ -220,35 +221,30 @@ async function startCam(){
   vid.srcObject = stream;
   await vid.play();
 }
-
 function size(){
   const d = devicePixelRatio || 1;
   ov.width = innerWidth * d; ov.height = innerHeight * d;
   ctx.setTransform(d, 0, 0, d, 0, 0);
+  draw();
 }
 addEventListener('resize', size);
-
-/* map video pixels -> screen (object-fit: cover) */
 function map(){
-  const vw = vid.videoWidth, vh = vid.videoHeight, W = innerWidth, H = innerHeight;
-  const s = Math.max(W / vw, H / vh);
+  const vw = vid.videoWidth, vh = vid.videoHeight, W = innerWidth, H = innerHeight, s = Math.max(W / vw, H / vh);
   return { s, ox: (W - vw * s) / 2, oy: (H - vh * s) / 2 };
 }
 const toScreen = ([x, y, w, h], m) => ({ x: m.ox + x * m.s, y: m.oy + y * m.s, w: w * m.s, h: h * m.s });
 
 /* ---------- drawing ---------- */
+function rr(x, y, w, h, r){ ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
 function draw(){
   ctx.clearRect(0, 0, innerWidth, innerHeight);
   ctx.font = '600 15px Inter, system-ui, sans-serif';
   if (mode === 'obj') {
     for (const b of boxes) {
       const r = b.r;
-      ctx.lineWidth = 3; ctx.strokeStyle = '#ff5a4e';
-      ctx.beginPath(); ctx.roundRect ? ctx.roundRect(r.x, r.y, r.w, r.h, 12) : ctx.rect(r.x, r.y, r.w, r.h); ctx.stroke();
-      const t = `${b.label}  ${Math.round(b.score * 100)}%  ⓘ`;
-      const tw = ctx.measureText(t).width + 18, ty = Math.max(r.y - 34, 4);
-      ctx.fillStyle = '#ff5a4e';
-      ctx.beginPath(); ctx.roundRect ? ctx.roundRect(r.x, ty, tw, 28, 14) : ctx.rect(r.x, ty, tw, 28); ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = '#ff5a4e'; rr(r.x, r.y, r.w, r.h, 12); ctx.stroke();
+      const t = b.name + ' ›', tw = ctx.measureText(t).width + 18, ty = Math.max(r.y - 34, 4);
+      ctx.fillStyle = '#ff5a4e'; rr(r.x, ty, tw, 28, 14); ctx.fill();
       ctx.fillStyle = '#fff'; ctx.fillText(t, r.x + 9, ty + 19);
       b.tag = { x: r.x, y: ty, w: tw, h: 28 };
     }
@@ -257,48 +253,44 @@ function draw(){
     for (const w of words) { ctx.fillRect(w.r.x, w.r.y, w.r.w, w.r.h); ctx.strokeRect(w.r.x, w.r.y, w.r.w, w.r.h); }
   } else if (mode === 'col' && vid.videoWidth) {
     const m = map(), p = samplePoint(), x = m.ox + p.x * m.s, y = m.oy + p.y * m.s, r = Math.max(14, p.r * m.s);
-    ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.beginPath(); ctx.arc(x, y, r + 3, 0, Math.PI * 2); ctx.stroke();
-    ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, r + 3, 0, Math.PI * 2); ctx.stroke();
-    if (col) { ctx.lineWidth = 10; ctx.strokeStyle = col.hex; ctx.beginPath(); ctx.arc(x, y, r + 12, 0, Math.PI * 2); ctx.stroke(); }
-    ctx.lineWidth = 1.5; ctx.strokeStyle = '#fff';
-    ctx.beginPath(); ctx.moveTo(x - 6, y); ctx.lineTo(x + 6, y); ctx.moveTo(x, y - 6); ctx.lineTo(x, y + 6); ctx.stroke();
+    ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.beginPath(); ctx.arc(x, y, r + 3, 0, 7); ctx.stroke();
+    ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, r + 3, 0, 7); ctx.stroke();
+    if (col) { ctx.lineWidth = 10; ctx.strokeStyle = col.hex; ctx.beginPath(); ctx.arc(x, y, r + 12, 0, 7); ctx.stroke(); }
   }
 }
 
-/* ---------- object detection ---------- */
-let modelP = null;
+/* ---------- objects ---------- */
+const RU = 'person|человек|Человек,bicycle|велосипед,car|машина|Автомобиль,motorcycle|мотоцикл,airplane|самолёт,bus|автобус,train|поезд,truck|грузовик|Грузовой автомобиль,boat|лодка,traffic light|светофор,fire hydrant|гидрант|Пожарный гидрант,stop sign|знак «стоп»|Дорожный знак,parking meter|паркомат,bench|скамейка,bird|птица|Птицы,cat|кошка|Кошка,dog|собака,horse|лошадь,sheep|овца,cow|корова,elephant|слон|Слоновые,bear|медведь|Медвежьи,zebra|зебра|Зебры,giraffe|жираф,backpack|рюкзак,umbrella|зонт,handbag|сумка,tie|галстук,suitcase|чемодан,frisbee|фрисби,skis|лыжи,snowboard|сноуборд,sports ball|мяч,kite|воздушный змей,baseball bat|бита|Бейсбольная бита,baseball glove|бейсбольная перчатка,skateboard|скейтборд,surfboard|доска для сёрфинга,tennis racket|теннисная ракетка,bottle|бутылка,wine glass|бокал,cup|чашка,fork|вилка,knife|нож,spoon|ложка,bowl|миска,banana|банан,apple|яблоко|Яблоко,sandwich|сэндвич,orange|апельсин,broccoli|брокколи,carrot|морковь|Морковь посевная,hot dog|хот-дог,pizza|пицца,donut|пончик,cake|торт,chair|стул,couch|диван,potted plant|комнатное растение|Комнатные растения,bed|кровать,dining table|стол|Стол,toilet|унитаз,tv|телевизор|Телевизионный приёмник,laptop|ноутбук,mouse|мышь|Компьютерная мышь,remote|пульт|Пульт дистанционного управления,keyboard|клавиатура|Клавиатура компьютера,cell phone|телефон|Мобильный телефон,microwave|микроволновка|Микроволновая печь,oven|духовка|Духовой шкаф,toaster|тостер,sink|раковина,refrigerator|холодильник,book|книга,clock|часы,vase|ваза,scissors|ножницы,teddy bear|плюшевый мишка|Плюшевый медведь,hair drier|фен,toothbrush|зубная щётка'
+  .split(',').reduce((o, s) => { const [k, n, w] = s.split('|'); o[k] = { n, w: w || n[0].toUpperCase() + n.slice(1) }; return o; }, {});
+const ruName = l => RU[l]?.n || l;
 function loadModel(){
   if (!modelP) {
-    if (mode === 'obj') chip('Loading object detector…');
+    if (mode === 'obj') chip('Загружаю распознавание…');
     modelP = cocoSsd.load({ base: 'lite_mobilenet_v2' }).then(m => { model = m; if (mode === 'obj') chip(''); return m; }, e => { modelP = null; throw e; });
   }
   return modelP;
 }
 async function objStep(){
-  if (!model) { loadModel().catch(() => chip('Could not load the object detector. Check your connection.')); await new Promise(r => setTimeout(r, 250)); return; }
+  if (!model) { loadModel().catch(() => chip('Не удалось загрузить распознавание')); await sleep(250); return; }
   if (mode !== 'obj' || frozen) return;
   const preds = await model.detect(vid, 8, 0.55);
+  if (mode !== 'obj' || frozen) return;
   const m = map();
-  boxes = preds.map(p => ({ label: p.class, score: p.score, raw: p.bbox, r: toScreen(p.bbox, m) }));
-  if (mode === 'obj' && !frozen) draw();
-  if (!boxes.length) chip('Point at an object, or tap ASK for anything');
-  else chip('');
+  boxes = preds.map(p => ({ label: p.class, name: ruName(p.class), score: p.score, raw: p.bbox, r: toScreen(p.bbox, m) }));
+  draw();
 }
 
-/* ---------- live text ---------- */
+/* ---------- text ---------- */
 const off = document.createElement('canvas'), offCtx = off.getContext('2d', { willReadFrequently: true });
 async function loadOCR(){
-  const lang = store.get('lang', 'eng');
+  const lang = store.get('lang', 'rus+eng');
   if (worker && workerLang === lang) return worker;
   if (loadingOCR) return loadingOCR;
   loadingOCR = (async () => {
-    chip('Loading text reader…');
+    chip('Загружаю чтение текста…');
     if (worker) { try { await worker.terminate(); } catch {} worker = null; }
-    const w = await Tesseract.createWorker(lang, 1, {
-      logger: l => { if (l.status && l.progress < 1 && /load/i.test(l.status)) chip(`Loading text reader… ${Math.round(l.progress * 100)}%`); }
-    });
-    worker = w; workerLang = lang; chip(''); loadingOCR = null;
-    return w;
+    const w = await Tesseract.createWorker(lang, 1, { logger: l => { if (l.status && l.progress < 1 && /load/i.test(l.status)) chip(`Загружаю чтение текста… ${Math.round(l.progress * 100)}%`); } });
+    worker = w; workerLang = lang; chip(''); loadingOCR = null; return w;
   })();
   try { return await loadingOCR; } catch (e) { loadingOCR = null; throw e; }
 }
@@ -312,13 +304,188 @@ async function txtStep(){
   const { data } = await worker.recognize(off);
   if (mode !== 'txt' || frozen) return;
   const m = map();
-  words = (data.words || []).filter(w => w.confidence > 60 && /\w/.test(w.text))
-    .map(w => ({ text: w.text, r: toScreen([w.bbox.x0 / k, w.bbox.y0 / k, (w.bbox.x1 - w.bbox.x0) / k, (w.bbox.y1 - w.bbox.y0) / k], m) }));
+  words = (data.words || []).filter(w => w.confidence > 60 && /[\wа-яё]/i.test(w.text))
+    .map(w => ({ r: toScreen([w.bbox.x0 / k, w.bbox.y0 / k, (w.bbox.x1 - w.bbox.x0) / k, (w.bbox.y1 - w.bbox.y0) / k], m) }));
   draw();
   const good = (data.lines || []).filter(l => l.confidence > 55).map(l => l.text.trim()).filter(Boolean).join('\n');
   if (good) { lastText = good; $('liveText').textContent = good; }
-  chip(words.length ? '' : 'Hold steady over some text…');
 }
+
+/* ---------- color science ---------- */
+const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+const unlin = c => { c = c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055; return Math.round(Math.min(1, Math.max(0, c)) * 255); };
+const hex = ([r, g, b]) => '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+const fromHex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const fl = t => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+function labLin(R, G, B){
+  const X = fl((R * .4124 + G * .3576 + B * .1805) / .95047), Y = fl(R * .2126 + G * .7152 + B * .0722), Z = fl((R * .0193 + G * .1192 + B * .9505) / 1.08883);
+  return [116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)];
+}
+const lab = rgb => labLin(lin(rgb[0]), lin(rgb[1]), lin(rgb[2]));
+const dE = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+
+const NAMES = 'Белый FFFFFF,Молочный F5F1E6,Слоновая кость EFE6CF,Кремовый F2E2B8,Бежевый DCC9A8,Песочный CDB38B,Пшеничный E3C88F,Персиковый F6C09A,Лососевый EE8E72,Коралловый F07558,Терракотовый C0623F,Кирпичный A1442F,Ржавый 9A4A24,Томатный E5432F,Красный D42A2A,Алый F0262E,Малиновый B5214D,Бордовый 7A1F2E,Вишнёвый 8E1B3A,Розовый F2A4B8,Пудровый E6C3C0,Пыльная роза C48B8E,Фуксия D63D8F,Сиреневый C3A6D6,Лавандовый B9B0E0,Фиолетовый 6E3A99,Сливовый 6B3557,Баклажановый 4A2740,Индиго 30305E,Тёмно-синий 1F2A55,Синий 2346B0,Ультрамарин 2B3A9A,Васильковый 6189E0,Голубой 8EC3EA,Небесный B7DDF2,Серо-голубой 8DA2B5,Бирюзовый 2FB5AE,Морская волна 2E8B87,Мятный A8E0C8,Изумрудный 128A62,Бутылочный 1E4D3A,Тёмно-зелёный 1F5130,Зелёный 2E9B45,Травяной 6AA84F,Салатовый A6D15A,Оливковый 7D7A3A,Хаки 9A9161,Шалфейный 9CAF88,Фисташковый BCCB8C,Лимонный F2E33A,Жёлтый F7D12E,Горчичный C9A227,Золотистый D9A93A,Охристый C99335,Янтарный E39B1F,Оранжевый F08A24,Карамельный B5793D,Медный B06A3B,Коричневый 7A4B2A,Шоколадный 51311F,Кофейный 6F4E37,Тёмно-коричневый 3D2A1E,Серый 8A8A8A,Светло-серый C9C9C9,Тёплый серый 9C948A,Графитовый 3E4147,Чёрный 1A1A1A'
+  .split(',').map(s => { const i = s.lastIndexOf(' '); return { n: s.slice(0, i), lab: lab(fromHex('#' + s.slice(i + 1))) }; });
+const nameOf = rgb => { const L = lab(rgb); let b = NAMES[0], d = 1e9; for (const c of NAMES) { const x = dE(c.lab, L); if (x < d) { d = x; b = c; } } return b.n; };
+
+/* ---------- my paints ---------- */
+const PRESETS = [
+  ['Лимонная', '#F2DD3A'], ['Кадмий жёлтый', '#F5B700'], ['Кадмий оранжевый', '#EE7A1E'], ['Кадмий красный', '#DD3429'],
+  ['Краплак', '#A8213B'], ['Розовая', '#D4407A'], ['Фиолетовая', '#5A2E7C'], ['Ультрамарин', '#2A3A9C'],
+  ['Кобальт синий', '#2D5BB6'], ['Лазурь', '#2C86C2'], ['Голубая ФЦ', '#124683'], ['Изумрудная', '#05785F'],
+  ['Зелёная ФЦ', '#0D5E4A'], ['Сап-зелёная', '#5C7B2B'], ['Охра светлая', '#D7A34C'], ['Охра золотистая', '#C88B28'],
+  ['Сиена натуральная', '#B6772F'], ['Сиена жжёная', '#8D3F1F'], ['Умбра натуральная', '#6F5B3B'], ['Умбра жжёная', '#5B3623'],
+  ['Сепия', '#4A3629'], ['Нейтральная', '#3B4149'], ['Индиго', '#2C3447'], ['Чёрная', '#1F1F1F']
+];
+let paints = [];
+function loadPaints(){
+  try { paints = JSON.parse(store.get('paints', 'null')); } catch { paints = null; }
+  if (!Array.isArray(paints)) paints = PRESETS.map(([n, h], i) => ({ id: 'p' + i, name: n, hex: h, have: true, scanned: false }));
+  prepPaints();
+}
+const savePaints = () => { store.set('paints', JSON.stringify(paints)); prepPaints(); lastMatchLab = null; };
+let prepped = [];
+function prepPaints(){
+  prepped = paints.filter(p => p.have && /^#[0-9A-F]{6}$/i.test(p.hex)).map(p => ({ p, lg: fromHex(p.hex).map(v => Math.log(Math.max(0.004, lin(v)))) }));
+}
+/* watercolor model: transparent layers on white paper; reflectance = exp(a*ln R1 + b*ln R2), a,b = amount of each paint (1 = full strength) */
+const mixLab = (l1, a, l2 = null, b = 0) => labLin(Math.exp(a * l1[0] + b * (l2 ? l2[0] : 0)), Math.exp(a * l1[1] + b * (l2 ? l2[1] : 0)), Math.exp(a * l1[2] + b * (l2 ? l2[2] : 0)));
+const mixHex = (l1, a, l2 = null, b = 0) => hex([0, 1, 2].map(i => unlin(Math.exp(a * l1[i] + b * (l2 ? l2[i] : 0)))));
+function findMatches(rgb){
+  const T = lab(rgb), out = [];
+  for (const P of prepped) {
+    let best = { d: 1e9 };
+    for (let a = 0.05; a <= 1.3; a += 0.025) { const d = dE(mixLab(P.lg, a), T); if (d < best.d) best = { d, a }; }
+    out.push({ d: best.d, score: best.d, A: P, a: best.a });
+  }
+  const G = []; for (let a = 0.04; a <= 1.2; a += 0.08) G.push(a);
+  for (let i = 0; i < prepped.length; i++) for (let j = i + 1; j < prepped.length; j++) {
+    const P = prepped[i], Q = prepped[j];
+    let best = { d: 1e9 };
+    for (const a of G) for (const b of G) { const d = dE(mixLab(P.lg, a, Q.lg, b), T); if (d < best.d) best = { d, a, b }; }
+    for (let k = 0; k < 2; k++) for (const da of [-0.04, -0.02, 0, 0.02, 0.04]) for (const db of [-0.04, -0.02, 0, 0.02, 0.04]) { /* refine */
+      const a = best.a + da, b = best.b + db; if (a <= 0 || b <= 0) continue;
+      const d = dE(mixLab(P.lg, a, Q.lg, b), T); if (d < best.d) best = { d, a, b };
+    }
+    const r = best.a / (best.a + best.b);
+    if (r < 0.12 || r > 0.88) continue; /* basically one paint */
+    out.push({ d: best.d, score: best.d + 1.5, A: P, a: best.a, B: Q, b: best.b });
+  }
+  out.sort((x, y) => x.score - y.score);
+  return out.slice(0, 3);
+}
+const RATIOS = [[1, 1], [2, 1], [3, 1], [4, 1], [1, 2], [1, 3], [1, 4], [3, 2], [2, 3]];
+function ratio(a, b){ const r = a / (a + b); let best = RATIOS[0], d = 9; for (const q of RATIOS) { const x = Math.abs(q[0] / (q[0] + q[1]) - r); if (x < d) { d = x; best = q; } } return best.join(':'); }
+const strength = s => s >= 0.85 ? 'густо' : s >= 0.55 ? 'средне' : s >= 0.3 ? 'с водой' : 'очень жидко';
+const quality = d => d < 3 ? [0, 'точно'] : d < 6 ? [1, 'близко'] : d < 12 ? [2, 'примерно'] : [3, 'далеко'];
+
+/* ---------- color sampling ---------- */
+let col = null, pick = null, smooth = null, lastUi = 0, lastMatchLab = null, matchT = 0;
+let gains = null; try { gains = JSON.parse(store.get('white', 'null')); } catch {}
+const cv = document.createElement('canvas'), cvx = cv.getContext('2d', { willReadFrequently: true });
+function samplePoint(){
+  const vw = vid.videoWidth, vh = vid.videoHeight, r = Math.max(5, Math.round(Math.min(vw, vh) * 0.018));
+  if (pick) return { x: pick.x, y: pick.y, r };
+  const m = map(), top = 70, bot = $('colorPanel').hidden ? innerHeight : $('colorPanel').getBoundingClientRect().top;
+  const sy = Math.max(top + 40, (top + bot) / 2);
+  return { x: (innerWidth / 2 - m.ox) / m.s, y: Math.min(vh - r, Math.max(r, (sy - m.oy) / m.s)), r };
+}
+function rawSample(){
+  const p = samplePoint(), d = p.r * 2;
+  cv.width = d; cv.height = d;
+  cvx.drawImage(vid, p.x - p.r, p.y - p.r, d, d, 0, 0, d, d);
+  const px = cvx.getImageData(0, 0, d, d).data, list = [];
+  for (let i = 0; i < px.length; i += 4) list.push([px[i], px[i + 1], px[i + 2], px[i] + px[i + 1] + px[i + 2]]);
+  list.sort((a, b) => a[3] - b[3]);
+  const keep = list.slice(Math.floor(list.length * 0.15), Math.ceil(list.length * 0.85)); /* drop glare and shadow */
+  const s = [0, 0, 0]; for (const q of keep) { s[0] += lin(q[0]); s[1] += lin(q[1]); s[2] += lin(q[2]); }
+  return s.map(v => v / keep.length);
+}
+function sampleNow(){
+  if (!vid.videoWidth) return;
+  let L = rawSample();
+  if (gains) L = L.map((v, i) => Math.min(1, v * gains[i]));
+  smooth = smooth ? smooth.map((v, i) => v * 0.6 + L[i] * 0.4) : L;
+  const rgb = smooth.map(unlin);
+  col = { rgb, hex: hex(rgb) };
+  showColor(); draw();
+}
+async function colStep(){
+  if (mode !== 'col' || frozen) return;
+  sampleNow(); await sleep(120);
+}
+function showColor(force){
+  if (!col) return;
+  const now = performance.now();
+  if (!force && !frozen && now - lastUi < 120) return; lastUi = now;
+  $('cSw').style.background = col.hex;
+  $('cName').textContent = nameOf(col.rgb);
+  $('cHex').textContent = col.hex + (gains ? '' : ' · без калибровки');
+  const L = lab(col.rgb);
+  if (!force && lastMatchLab && dE(L, lastMatchLab) < 1.5) return;
+  clearTimeout(trail);
+  if (!force && now - matchT < 350) { trail = setTimeout(() => showColor(true), 360); return; } /* settle on the latest color */
+  matchT = now; lastMatchLab = L;
+  renderMatches(findMatches(col.rgb));
+}
+let trail = 0;
+function renderMatches(list){
+  const ul = $('mList'); ul.textContent = '';
+  $('mEmpty').hidden = !!prepped.length;
+  if (!prepped.length) { $('mEmpty').textContent = 'Отметь свои краски в «Мои краски».'; return; }
+  for (const m of list) {
+    const li = document.createElement('li'), pair = document.createElement('div'), i1 = document.createElement('i'), i2 = document.createElement('i'), t = document.createElement('div'), b = document.createElement('b'), s = document.createElement('small'), q = document.createElement('span');
+    pair.className = 'pair'; i1.style.background = col.hex; i2.style.background = mixHex(m.A.lg, m.a, m.B?.lg, m.b || 0);
+    i1.title = 'нужный'; i2.title = 'получится';
+    pair.append(i1, i2);
+    b.textContent = m.B ? `${m.A.p.name} + ${m.B.p.name} ${ratio(m.a, m.b)}` : m.A.p.name;
+    const [qi, qt] = quality(m.d); q.className = 'q q' + qi; q.textContent = qt;
+    s.append(q, strength(m.B ? m.a + m.b : m.a));
+    li.title = 'Слева нужный цвет, справа что получится';
+    t.append(b, s); li.append(pair, t); ul.append(li);
+  }
+}
+
+/* ---------- paints dialog ---------- */
+function drawPaintList(){
+  const ul = $('pList'); ul.textContent = '';
+  paints.forEach(p => {
+    const li = document.createElement('li'), cb = document.createElement('input'), sw = document.createElement('div'), sp = document.createElement('span'), sm = document.createElement('small'), sc = document.createElement('button');
+    cb.type = 'checkbox'; cb.checked = p.have; cb.setAttribute('aria-label', 'Есть ' + p.name);
+    cb.addEventListener('change', () => { p.have = cb.checked; savePaints(); });
+    sw.className = 'sw'; sw.style.background = p.hex;
+    sp.textContent = p.name; sm.textContent = p.scanned ? 'отсканирована' : 'цвет примерный'; sp.append(sm);
+    sc.type = 'button'; sc.className = 'mini'; sc.textContent = 'Скан';
+    sc.addEventListener('click', () => {
+      if (!col) { chip('Сначала наведи камеру на выкраску в режиме «Цвет»', 2500); return; }
+      p.hex = col.hex; p.scanned = true; p.have = true; savePaints(); drawPaintList(); chip('Сохранено: ' + p.name, 1500);
+    });
+    li.append(cb, sw, sp, sc);
+    if (p.custom) { const del = document.createElement('button'); del.type = 'button'; del.className = 'mini'; del.textContent = '✕'; del.setAttribute('aria-label', 'Удалить ' + p.name); del.addEventListener('click', () => { paints = paints.filter(x => x !== p); savePaints(); drawPaintList(); }); li.append(del); }
+    ul.append(li);
+  });
+}
+$('cPaints').addEventListener('click', () => { drawPaintList(); $('pdlg').showModal(); });
+$('pDone').addEventListener('click', () => $('pdlg').close());
+$('pdlg').addEventListener('close', () => { lastMatchLab = null; showColor(true); });
+$('addPaint').addEventListener('click', () => {
+  const n = $('newName').value.trim();
+  if (!n) { $('newName').focus(); return; }
+  if (!col) { chip('Сначала наведи камеру на выкраску в режиме «Цвет»', 2500); return; }
+  paints.push({ id: 'c' + Date.now(), name: n, hex: col.hex, have: true, scanned: true, custom: true });
+  $('newName').value = ''; savePaints(); drawPaintList();
+});
+$('pReset').addEventListener('click', () => { store.set('paints', 'null'); loadPaints(); drawPaintList(); });
+
+$('cWhite').addEventListener('click', () => {
+  if (!vid.videoWidth) return;
+  const L = rawSample(), t = Math.max(...L);
+  if (t < 0.05) { chip('Слишком темно', 2000); return; }
+  if (t / Math.min(...L) > 2.2) { chip('Это не похоже на белую бумагу', 2000); return; }
+  gains = L.map(v => t / Math.max(v, 1e-4));
+  store.set('white', JSON.stringify(gains)); smooth = null; sampleNow(); showColor(true);
+  chip('Готово: белый = бумага', 1800);
+});
 
 /* ---------- main loop ---------- */
 async function loop(){
@@ -326,7 +493,7 @@ async function loop(){
   while (true) {
     if (!frozen && vid.readyState >= 2) {
       try { mode === 'obj' ? await objStep() : mode === 'txt' ? await txtStep() : await colStep(); }
-      catch (e) { chip('Scanner error: ' + (e?.message || e)); await new Promise(r => setTimeout(r, 1500)); }
+      catch (e) { chip('Ошибка: ' + (e?.message || e)); await sleep(1500); }
     }
     await new Promise(r => requestAnimationFrame(r));
   }
@@ -335,92 +502,67 @@ async function loop(){
 /* ---------- UI ---------- */
 $('go').addEventListener('click', async () => {
   $('startErr').textContent = '';
-  if (!navigator.mediaDevices?.getUserMedia) { $('startErr').textContent = 'This browser cannot open the camera here. Open the page in Safari over https.'; return; }
-  try {
-    await startCam(); size(); $('start').hidden = true; loop();
-  } catch (e) {
-    $('startErr').textContent = e?.name === 'NotAllowedError'
-      ? 'Camera permission was denied. Allow it in Settings → Safari → Camera, then try again.'
-      : 'Could not start the camera: ' + (e?.message || e);
-  }
+  if (!navigator.mediaDevices?.getUserMedia) { $('startErr').textContent = 'Камера недоступна. Открой страницу в Safari по https.'; return; }
+  try { await startCam(); size(); $('start').hidden = true; loop(); }
+  catch (e) { $('startErr').textContent = e?.name === 'NotAllowedError' ? 'Нет доступа к камере: Настройки → Safari → Камера.' : 'Камера не запустилась: ' + (e?.message || e); }
 });
-
 document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
   mode = b.dataset.m;
   document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
-  boxes = []; words = []; draw(); chip('');
+  boxes = []; words = []; chip('');
   $('textPanel').hidden = mode !== 'txt';
   $('colorPanel').hidden = mode !== 'col';
-  if (mode === 'col') { chip('Tap anywhere to sample there · Freeze to pick precisely'); setTimeout(() => { if (mode === 'col') chip(''); }, 3500); draw(); }
+  if (mode === 'col') { lastMatchLab = null; if (!gains) chip('Наведи на белую бумагу и нажми «Бумага = белый»', 4000); }
+  draw();
 }));
-
 function setFrozen(f){
   frozen = f;
   $('freeze').setAttribute('aria-pressed', f);
-  $('freezeLbl').textContent = f ? 'Resume' : 'Freeze';
-  if (f) vid.pause(); else { vid.play().catch(() => {}); }
+  $('freezeLbl').textContent = f ? 'Дальше' : 'Пауза';
+  if (f) vid.pause(); else vid.play().catch(() => {});
 }
 $('freeze').addEventListener('click', () => setFrozen(!frozen));
-
-$('flip').addEventListener('click', async () => {
-  facing = facing === 'environment' ? 'user' : 'environment';
-  try { await startCam(); } catch (e) { chip('Could not switch camera'); }
-});
-
+$('flip').addEventListener('click', async () => { facing = facing === 'environment' ? 'user' : 'environment'; try { await startCam(); } catch { chip('Не удалось переключить камеру', 2000); } });
 ov.addEventListener('click', e => {
   if (mode === 'col') {
     if (!vid.videoWidth) return;
     const m = map();
     pick = { x: Math.min(vid.videoWidth, Math.max(0, (e.clientX - m.ox) / m.s)), y: Math.min(vid.videoHeight, Math.max(0, (e.clientY - m.oy) / m.s)) };
-    smooth = null; sampleNow(); return;
+    smooth = null; sampleNow(); showColor(true); return;
   }
   if (mode !== 'obj') return;
   const x = e.clientX, y = e.clientY;
-  const hit = boxes.find(b => b.tag && x >= b.tag.x && x <= b.tag.x + b.tag.w && y >= b.tag.y && y <= b.tag.y + b.tag.h)
-           || boxes.find(b => x >= b.r.x && x <= b.r.x + b.r.w && y >= b.r.y && y <= b.r.y + b.r.h);
+  const hit = boxes.find(b => b.tag && x >= b.tag.x && x <= b.tag.x + b.tag.w && y >= b.tag.y && y <= b.tag.y + b.tag.h) || boxes.find(b => x >= b.r.x && x <= b.r.x + b.r.w && y >= b.r.y && y <= b.r.y + b.r.h);
   if (hit) showObject(hit);
 });
-
 $('copy').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(lastText); $('copy').textContent = 'Copied'; }
-  catch { $('copy').textContent = 'Copy failed'; }
-  setTimeout(() => $('copy').textContent = 'Copy', 1800);
+  try { await navigator.clipboard.writeText(lastText); chip('Скопировано', 1200); } catch { chip('Не удалось скопировать', 1500); }
 });
 
 /* ---------- sheet ---------- */
-function openSheet({ tag, title, body, facts = [], src = null }){
-  $('sTag').textContent = tag || '';
+function openSheet({ title, body, facts = [], src = null }){
   $('sTitle').textContent = title || '';
   $('sBody').textContent = body || '';
   const ul = $('sFacts'); ul.textContent = '';
   facts.forEach(f => { const li = document.createElement('li'), s = document.createElement('small'), b = document.createElement('strong'); s.textContent = f.label; b.textContent = f.value; li.append(s, b); ul.append(li); });
-  $('sList').textContent = '';
   const p = $('sSrc'); p.textContent = '';
-  if (src && /^https:\/\//.test(src.url)) { p.append('Source: '); const a = document.createElement('a'); a.href = src.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = src.name; p.append(a); }
+  if (src && /^https:\/\//.test(src.url)) { const a = document.createElement('a'); a.href = src.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = src.name; p.append(a); }
   $('sheet').classList.add('open');
 }
 $('sClose').addEventListener('click', () => { $('sheet').classList.remove('open'); if (frozen) setFrozen(false); });
-
-const WIKI = { person: 'Human', tv: 'Television', 'cell phone': 'Mobile phone', 'dining table': 'Table (furniture)', 'potted plant': 'Houseplant', 'sports ball': 'Ball', 'hair drier': 'Hair dryer', mouse: 'Computer mouse', remote: 'Remote control', keyboard: 'Computer keyboard', couch: 'Couch', bed: 'Bed', oven: 'Oven', sink: 'Sink', 'wine glass': 'Wine glass', 'baseball glove': 'Baseball glove', 'fire hydrant': 'Fire hydrant', 'stop sign': 'Stop sign', 'parking meter': 'Parking meter', 'teddy bear': 'Teddy bear' };
-
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 async function showObject(b){
   setFrozen(true);
-  const crop = cropFrame(b.raw);
-  sheetCtx = { kind: 'obj', label: b.label, image: crop };
-  openSheet({ tag: `Detected · ${Math.round(b.score * 100)}%`, title: cap(b.label), body: 'Looking it up…' });
+  sheetCtx = { kind: 'obj', label: b.name, image: cropFrame(b.raw) };
+  openSheet({ title: cap(b.name), body: 'Ищу…' });
   try {
-    const t = WIKI[b.label] || cap(b.label);
-    const r = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(t));
+    const r = await fetch('https://ru.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(RU[b.label]?.w || b.label));
     if (!r.ok) throw 0;
     const j = await r.json();
-    if (sheetCtx?.label !== b.label) return;
-    openSheet({ tag: `Detected · ${Math.round(b.score * 100)}%`, title: cap(b.label), body: String(j.extract || 'No summary found.'),
-      src: j.content_urls?.mobile?.page ? { url: String(j.content_urls.mobile.page), name: 'Wikipedia' } : null });
-  } catch {
-    if (sheetCtx?.label === b.label) $('sBody').textContent = 'No quick info found. Tap "Ask Claude for more" for details about this exact item.';
-  }
+    if (sheetCtx?.label !== b.name) return;
+    openSheet({ title: cap(b.name), body: String(j.extract || ''), src: j.content_urls?.mobile?.page ? { url: String(j.content_urls.mobile.page), name: 'Википедия' } : null });
+  } catch { if (sheetCtx?.label === b.name) $('sBody').textContent = 'Нет справки. Нажми «Подробнее».'; }
 }
-const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
 /* ---------- frames ---------- */
 function frameCanvas(max = 1280){
@@ -437,260 +579,67 @@ function cropFrame([x, y, w, h]){
 }
 
 /* ---------- Claude ---------- */
-const FORMAT = `Reply in plain text, no markdown. Line 1: a short title (max 6 words). Then 2-4 sentences: what it is and the most useful thing to know; say so if you are unsure. Then up to 5 lines formatted exactly "Label: value" with useful facts (for objects: type, brand/model or species, typical use, typical price range, care or safety notes; for text: language, document type, key dates, amounts, names, an English translation if not English).`;
-
-async function askClaude(prompt, canvas, maxTokens = 700){
+const FORMAT = `Отвечай по-русски, коротко, без markdown. Строка 1: короткое название (до 5 слов). Затем 1–3 предложения: что это и самое полезное. Затем до 4 строк строго в виде "Метка: значение" с полезными фактами. Если не уверен — скажи.`;
+async function askClaude(prompt, canvas){
   const key = store.get('key', '');
-  if (!key) { openSettings('Add your Claude API key to use ASK and Explain.'); throw { quiet: true }; }
+  if (!key) { openSettings(); chip('Добавь ключ Claude API', 2500); throw { quiet: true }; }
   const content = [];
   if (canvas) content.push({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: canvas.toDataURL('image/jpeg', 0.85).split(',')[1] } });
   content.push({ type: 'text', text: prompt });
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
-    body: JSON.stringify({ model: store.get('model', 'claude-sonnet-5-5'), max_tokens: maxTokens, messages: [{ role: 'user', content }] })
+    body: JSON.stringify({ model: store.get('model', 'claude-sonnet-5-5'), max_tokens: 600, messages: [{ role: 'user', content }] })
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw { message: j?.error?.message || ('HTTP ' + r.status) };
   return (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('\n').trim();
 }
-
-function showAnswer(tag, text){
+function showAnswer(text){
   const lines = text.split('\n').map(s => s.trim()).filter(Boolean);
-  const title = (lines.shift() || 'Result').replace(/^#+\s*|\*\*/g, '');
+  const title = (lines.shift() || 'Ответ').replace(/^#+\s*|\*\*/g, '');
   const facts = [], body = [];
-  for (const l of lines) {
-    const m = l.match(/^[-•]?\s*([^:]{2,28}):\s+(.+)$/);
-    if (m && facts.length < 6 && body.length) facts.push({ label: m[1], value: m[2] }); else body.push(l);
-  }
-  openSheet({ tag, title, body: body.join('\n'), facts });
+  for (const l of lines) { const m = l.match(/^[-•]?\s*([^:]{2,28}):\s+(.+)$/); if (m && facts.length < 4 && body.length) facts.push({ label: m[1], value: m[2] }); else body.push(l); }
+  openSheet({ title, body: body.join('\n'), facts });
 }
-
-async function run(tag, prompt, canvas){
-  openSheet({ tag, title: 'Asking Claude…', body: '' });
-  try { showAnswer(tag, await askClaude(prompt, canvas)); }
-  catch (e) {
-    if (e?.quiet) { $('sheet').classList.remove('open'); return; }
-    openSheet({ tag, title: 'Could not get an answer', body: String(e?.message || e) });
-  }
+async function run(prompt, canvas){
+  openSheet({ title: 'Спрашиваю Claude…', body: '' });
+  try { showAnswer(await askClaude(prompt, canvas)); }
+  catch (e) { if (e?.quiet) { $('sheet').classList.remove('open'); return; } openSheet({ title: 'Не получилось', body: String(e?.message || e) }); }
 }
-
 $('shoot').addEventListener('click', () => {
   if (vid.readyState < 2) return;
-  const c = frameCanvas();
-  setFrozen(true);
+  const c = frameCanvas(); setFrozen(true);
   sheetCtx = { kind: 'frame', image: c };
-  run('Claude', `This is a photo from a phone camera. Identify the main thing in view; if it is mainly text, read it and explain what it is. ${FORMAT}`, c);
+  run(`Фото с камеры телефона. Определи главное в кадре; если это текст — прочитай и объясни. ${FORMAT}`, c);
 });
 $('sAsk').addEventListener('click', () => {
   if (!sheetCtx) return;
-  if (sheetCtx.kind === 'obj') run('Claude', `A detector labelled the main thing in this phone photo as "${sheetCtx.label}". Identify it as specifically as you can (exact kind, brand, model, species). ${FORMAT}`, sheetCtx.image);
-  else if (sheetCtx.kind === 'color') run('Claude', `I measured a wall/surface color with my phone camera: ${sheetCtx.hex} (LRV about ${sheetCtx.lrv}). Give practical decorating advice for painting a room this color: which rooms and light directions suit it, what finish to choose, what floor, furniture and textile colors go with it, and common mistakes. ${FORMAT}`)
-  else if (sheetCtx.kind === 'text') run('Claude', `Give more detail and context about this text scanned by a phone camera:\n"""${sheetCtx.text}"""\n${FORMAT}`);
-  else run('Claude', `Tell me more about the main thing in this phone photo: history, how it is used, tips. ${FORMAT}`, sheetCtx.image);
+  if (sheetCtx.kind === 'obj') run(`Детектор назвал главное на фото «${sheetCtx.label}». Определи как можно точнее (вид, марка, модель, порода). ${FORMAT}`, sheetCtx.image);
+  else if (sheetCtx.kind === 'text') run(`Расскажи подробнее про этот текст:\n"""${sheetCtx.text}"""\n${FORMAT}`);
+  else run(`Расскажи подробнее о главном на этом фото. ${FORMAT}`, sheetCtx.image);
 });
 $('explain').addEventListener('click', () => {
-  if (!lastText) { chip('No text read yet'); return; }
-  setFrozen(true);
-  sheetCtx = { kind: 'text', text: lastText };
-  run('Text', `This text was read live by a phone camera (it may contain OCR mistakes; fix them silently). Explain what it is and what it says.\n"""${lastText}"""\n${FORMAT}`);
+  if (!lastText) { chip('Текст ещё не прочитан', 1500); return; }
+  setFrozen(true); sheetCtx = { kind: 'text', text: lastText };
+  run(`Текст прочитан камерой телефона (возможны ошибки распознавания — исправь молча). Объясни, что это и о чём.\n"""${lastText}"""\n${FORMAT}`);
 });
-
-/* ---------- color ---------- */
-let col = null, pick = null, smooth = null, lastColUi = 0;
-let gains = null;
-try { gains = JSON.parse(store.get('white', 'null')); } catch {}
-const cv = document.createElement('canvas'), cvx = cv.getContext('2d', { willReadFrequently: true });
-const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
-const unlin = c => { c = c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055; return Math.round(Math.min(1, Math.max(0, c)) * 255); };
-const hex = ([r, g, b]) => '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
-const fromHex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-function lab([r, g, b]){
-  const R = lin(r), G = lin(g), B = lin(b);
-  let X = (R * .4124 + G * .3576 + B * .1805) / .95047, Y = R * .2126 + G * .7152 + B * .0722, Z = (R * .0193 + G * .1192 + B * .9505) / 1.08883;
-  const f = t => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
-  X = f(X); Y = f(Y); Z = f(Z);
-  return [116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)];
-}
-const lrv = ([r, g, b]) => Math.round((lin(r) * .2126 + lin(g) * .7152 + lin(b) * .0722) * 100);
-function hsl([r, g, b]){
-  r /= 255; g /= 255; b /= 255;
-  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
-  let h = 0, s = 0;
-  if (d) { s = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360; }
-  return [h, s, l];
-}
-function rgbFromHsl(h, s, l){
-  h = ((h % 360) + 360) % 360; s = Math.min(1, Math.max(0, s)); l = Math.min(1, Math.max(0, l));
-  const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2;
-  const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
-  return [r, g, b].map(v => Math.round((v + m) * 255));
-}
-const NAMES = 'Black 000000,Dim gray 696969,Gray 808080,Dark gray A9A9A9,Silver C0C0C0,Light gray D3D3D3,Gainsboro DCDCDC,White smoke F5F5F5,White FFFFFF,Snow FFFAFA,Ivory FFFFF0,Floral white FFFAF0,Linen FAF0E6,Old lace FDF5E6,Antique white FAEBD7,Seashell FFF5EE,Beige F5F5DC,Cornsilk FFF8DC,Lemon chiffon FFFACD,Light yellow FFFFE0,Papaya whip FFEFD5,Blanched almond FFEBCD,Bisque FFE4C4,Wheat F5DEB3,Moccasin FFE4B5,Navajo white FFDEAD,Peach puff FFDAB9,Misty rose FFE4E1,Lavender blush FFF0F5,Lavender E6E6FA,Alice blue F0F8FF,Azure F0FFFF,Mint cream F5FFFA,Honeydew F0FFF0,Tan D2B48C,Burlywood DEB887,Rosy brown BC8F8F,Sandy brown F4A460,Goldenrod DAA520,Dark goldenrod B8860B,Peru CD853F,Chocolate D2691E,Saddle brown 8B4513,Sienna A0522D,Brown A52A2A,Maroon 800000,Dark red 8B0000,Firebrick B22222,Crimson DC143C,Red FF0000,Indian red CD5C5C,Light coral F08080,Salmon FA8072,Dark salmon E9967A,Light salmon FFA07A,Coral FF7F50,Tomato FF6347,Orange red FF4500,Dark orange FF8C00,Orange FFA500,Gold FFD700,Yellow FFFF00,Khaki F0E68C,Pale goldenrod EEE8AA,Dark khaki BDB76B,Olive 808000,Olive drab 6B8E23,Dark olive green 556B2F,Yellow green 9ACD32,Lime green 32CD32,Lawn green 7CFC00,Pale green 98FB98,Light green 90EE90,Dark sea green 8FBC8F,Medium sea green 3CB371,Sea green 2E8B57,Forest green 228B22,Green 008000,Dark green 006400,Spring green 00FF7F,Medium aquamarine 66CDAA,Aquamarine 7FFFD4,Turquoise 40E0D0,Medium turquoise 48D1CC,Light sea green 20B2AA,Dark cyan 008B8B,Teal 008080,Cadet blue 5F9EA0,Pale turquoise AFEEEE,Light cyan E0FFFF,Cyan 00FFFF,Powder blue B0E0E6,Light blue ADD8E6,Sky blue 87CEEB,Light sky blue 87CEFA,Deep sky blue 00BFFF,Light steel blue B0C4DE,Steel blue 4682B4,Dodger blue 1E90FF,Cornflower blue 6495ED,Royal blue 4169E1,Blue 0000FF,Medium blue 0000CD,Dark blue 00008B,Navy 000080,Midnight blue 191970,Slate gray 708090,Light slate gray 778899,Dark slate gray 2F4F4F,Slate blue 6A5ACD,Dark slate blue 483D8B,Medium slate blue 7B68EE,Medium purple 9370DB,Rebecca purple 663399,Blue violet 8A2BE2,Indigo 4B0082,Dark orchid 9932CC,Dark violet 9400D3,Medium orchid BA55D3,Purple 800080,Dark magenta 8B008B,Thistle D8BFD8,Plum DDA0DD,Violet EE82EE,Orchid DA70D6,Magenta FF00FF,Medium violet red C71585,Pale violet red DB7093,Deep pink FF1493,Hot pink FF69B4,Light pink FFB6C1,Pink FFC0CB'
-  .split(',').map(s => { const i = s.lastIndexOf(' '), h = '#' + s.slice(i + 1); return { n: s.slice(0, i), lab: lab(fromHex(h)) }; });
-function nameOf(rgb){
-  const L = lab(rgb); let best = null, bd = 1e9;
-  for (const c of NAMES) { const d = (c.lab[0] - L[0]) ** 2 + (c.lab[1] - L[1]) ** 2 + (c.lab[2] - L[2]) ** 2; if (d < bd) { bd = d; best = c.n; } }
-  return (bd > 150 ? 'Close to ' : '') + best;
-}
-function tone([h, s, l]){
-  const temp = s < 0.08 ? 'neutral' : (h < 70 || h > 300) ? 'warm' : (h > 160 && h < 280) ? 'cool' : 'balanced';
-  const depth = l > 0.8 ? 'very light' : l > 0.6 ? 'light' : l > 0.4 ? 'mid-tone' : l > 0.2 ? 'deep' : 'very dark';
-  return `${depth}, ${temp}`;
-}
-
-function samplePoint(){
-  const vw = vid.videoWidth, vh = vid.videoHeight, r = Math.max(5, Math.round(Math.min(vw, vh) * 0.018));
-  if (pick) return { x: pick.x, y: pick.y, r };
-  /* default aim: middle of the clear area between the top bar and the color panel */
-  const m = map(), top = 70, bot = $('colorPanel').hidden ? innerHeight : $('colorPanel').getBoundingClientRect().top;
-  const sy = Math.max(top + 40, (top + bot) / 2);
-  return { x: (innerWidth / 2 - m.ox) / m.s, y: Math.min(vh - r, Math.max(r, (sy - m.oy) / m.s)), r };
-}
-function rawSample(){
-  const p = samplePoint(), d = p.r * 2;
-  cv.width = d; cv.height = d;
-  cvx.drawImage(vid, p.x - p.r, p.y - p.r, d, d, 0, 0, d, d);
-  const px = cvx.getImageData(0, 0, d, d).data, list = [];
-  for (let i = 0; i < px.length; i += 4) list.push([px[i], px[i + 1], px[i + 2], px[i] + px[i + 1] + px[i + 2]]);
-  list.sort((a, b) => a[3] - b[3]);
-  const keep = list.slice(Math.floor(list.length * 0.15), Math.ceil(list.length * 0.85)); /* drop glare and shadow pixels */
-  const s = [0, 0, 0]; for (const q of keep) { s[0] += lin(q[0]); s[1] += lin(q[1]); s[2] += lin(q[2]); }
-  return s.map(v => v / keep.length); /* linear */
-}
-function sampleNow(){
-  if (!vid.videoWidth) return;
-  let L = rawSample();
-  if (gains) L = L.map((v, i) => v * gains[i]);
-  smooth = smooth ? smooth.map((v, i) => v * 0.6 + L[i] * 0.4) : L;
-  const rgb = smooth.map(unlin);
-  col = { rgb, hex: hex(rgb), hsl: hsl(rgb), lrv: lrv(rgb) };
-  showColor(); draw();
-}
-async function colStep(){
-  if (mode !== 'col' || frozen) return;
-  sampleNow();
-  await new Promise(r => setTimeout(r, 120));
-}
-
-function swatchBtn(h, label, onTap){
-  const b = document.createElement('button'); b.type = 'button'; b.style.background = h;
-  b.setAttribute('aria-label', label + ' ' + h); b.title = label + ' ' + h;
-  b.addEventListener('click', onTap); return b;
-}
-const copyHex = async h => { try { await navigator.clipboard.writeText(h); chip('Copied ' + h); } catch { chip(h); } setTimeout(() => chip(''), 1500); };
-
-function showColor(){
-  if (!col) return;
-  const now = performance.now(); if (now - lastColUi < 100 && !frozen) return; lastColUi = now;
-  $('cSw').style.background = col.hex;
-  $('cHex').textContent = col.hex;
-  $('cName').textContent = nameOf(col.rgb) + ' · ' + tone(col.hsl);
-  $('cMeta').textContent = `RGB ${col.rgb.join(', ')} · LRV ${col.lrv}` + (gains ? ' · calibrated' : '');
-  const [h, s, l] = col.hsl, H = $('cHarm'); H.textContent = '';
-  const harm = [
-    ['Lighter', rgbFromHsl(h, s, l + 0.15)], ['Much lighter', rgbFromHsl(h, s * 0.8, l + 0.3)], ['Darker', rgbFromHsl(h, s, l - 0.15)],
-    ['Complement', rgbFromHsl(h + 180, s, l)], ['Analogous', rgbFromHsl(h + 30, s, l)], ['Analogous', rgbFromHsl(h - 30, s, l)],
-    ['Triadic', rgbFromHsl(h + 120, s, l)], ['Triadic', rgbFromHsl(h - 120, s, l)], ['Muted', rgbFromHsl(h, s * 0.4, l)]
-  ];
-  harm.forEach(([n, c]) => { const x = hex(c); H.append(swatchBtn(x, n, () => copyHex(x))); });
-}
-
-function drawPalette(){
-  let pal = []; try { pal = JSON.parse(store.get('palette', '[]')); } catch {}
-  const P = $('cPal'); P.textContent = '';
-  $('palLbl').hidden = !pal.length;
-  pal.forEach(h => P.append(swatchBtn(h, 'Saved', () => {
-    if (!frozen) setFrozen(true);
-    const rgb = fromHex(h); col = { rgb, hex: h, hsl: hsl(rgb), lrv: lrv(rgb) }; lastColUi = 0; showColor(); draw();
-    chip('Loaded ' + h + ' · tap Resume to scan again');
-  })));
-  if (pal.length) { const c = document.createElement('button'); c.type = 'button'; c.textContent = '✕'; c.setAttribute('aria-label', 'Clear palette'); c.style.cssText = 'background:none;color:#fff;font-size:18px'; c.addEventListener('click', () => { store.set('palette', '[]'); drawPalette(); }); P.append(c); }
-}
-$('cSave').addEventListener('click', () => {
-  if (!col) return;
-  let pal = []; try { pal = JSON.parse(store.get('palette', '[]')); } catch {}
-  pal = [col.hex, ...pal.filter(x => x !== col.hex)].slice(0, 24);
-  store.set('palette', JSON.stringify(pal)); drawPalette(); chip('Saved ' + col.hex); setTimeout(() => chip(''), 1500);
-});
-$('cCopy').addEventListener('click', () => col && copyHex(col.hex));
-
-function calText(){
-  const p = $('cCal'); p.textContent = '';
-  if (gains) {
-    p.append('White calibrated for this light.');
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Reset';
-    b.addEventListener('click', () => { gains = null; store.set('white', 'null'); smooth = null; calText(); sampleNow(); });
-    p.append(b);
-  } else p.append('For true colors: aim at white paper in the same light, tap White ref.');
-}
-$('cWhite').addEventListener('click', () => {
-  if (!vid.videoWidth) return;
-  const L = rawSample(), t = Math.max(...L);
-  if (t < 0.05) { chip('Too dark to calibrate. Add light.'); return; }
-  if (Math.max(...L) / Math.min(...L) > 2.2) { chip('That does not look white. Aim at white paper.'); return; }
-  gains = L.map(v => t / Math.max(v, 1e-4));
-  store.set('white', JSON.stringify(gains)); smooth = null; calText(); sampleNow();
-  chip('Calibrated. Now aim at your color.'); setTimeout(() => chip(''), 2000);
-});
-
-$('cMatch').addEventListener('click', async () => {
-  if (!col) return;
-  const c = col; setFrozen(true);
-  sheetCtx = { kind: 'color', hex: c.hex, lrv: c.lrv };
-  openSheet({ tag: 'Paint match', title: 'Asking Claude…', body: '' });
-  const [L, A, B] = lab(c.rgb).map(v => Math.round(v));
-  const prompt = `A phone camera measured a wall/surface color: ${c.hex} (CIELAB ${L}, ${A}, ${B}; LRV about ${c.lrv}; ${gains ? 'white-balance calibrated with white paper' : 'NOT white-balance calibrated, so it may be shifted by lighting'}).
-Suggest the 5 closest real, currently sold interior paint colors from widely available brands (e.g. Sherwin-Williams, Benjamin Moore, Behr, Dulux, Farrow & Ball, Tikkurila, Caparol). Then suggest 1 trim/ceiling color and 2 accent colors that go well with it.
-Reply with ONLY a JSON object, no markdown:
-{"summary":"1-2 sentences describing the color and its undertone","matches":[{"brand":"","name":"","code":"","hex":"#RRGGBB","note":"how it differs, e.g. slightly warmer"}],"pairings":[{"role":"Trim","brand":"","name":"","code":"","hex":"#RRGGBB"}]}
-Use your best knowledge of each paint's published color; if unsure of a code, leave it empty.`;
-  try {
-    const txt = await askClaude(prompt, null, 1400);
-    const j = JSON.parse((txt.match(/\{[\s\S]*\}/) || ['{}'])[0]);
-    openSheet({ tag: 'Paint match', title: 'Closest paints to ' + c.hex, body: String(j.summary || '') + '\n\nCamera colors shift with light: always check a real paint chip or sample pot on your wall before buying.' });
-    const ul = $('sList'), safe = h => /^#[0-9a-f]{6}$/i.test(h || '') ? h : '#888888';
-    const row = (m, extra) => {
-      const li = document.createElement('li'), i = document.createElement('i'), d = document.createElement('div'), b = document.createElement('b'), s = document.createElement('small');
-      i.style.background = safe(m.hex);
-      b.textContent = [m.brand, m.name].filter(Boolean).map(String).join(' · ') + (m.code ? ` (${m.code})` : '');
-      s.textContent = [extra, safe(m.hex), m.note].filter(Boolean).map(String).join(' · ');
-      d.append(b, s); li.append(i, d); li.addEventListener('click', () => copyHex(safe(m.hex))); ul.append(li);
-    };
-    const mine = document.createElement('li'), mi = document.createElement('i'), md = document.createElement('div'), mb = document.createElement('b'), ms = document.createElement('small');
-    mi.style.background = c.hex; mb.textContent = 'Your color'; ms.textContent = `${c.hex} · LRV ${c.lrv}`; md.append(mb, ms); mine.append(mi, md); ul.append(mine);
-    const h1 = document.createElement('h3'); h1.textContent = 'Closest paints'; ul.append(h1);
-    (Array.isArray(j.matches) ? j.matches : []).slice(0, 6).forEach(m => row(m || {}));
-    if (Array.isArray(j.pairings) && j.pairings.length) {
-      const h2 = document.createElement('h3'); h2.textContent = 'Goes well with'; ul.append(h2);
-      j.pairings.slice(0, 4).forEach(m => row(m || {}, String(m?.role || '')));
-    }
-  } catch (e) {
-    if (e?.quiet) { $('sheet').classList.remove('open'); return; }
-    openSheet({ tag: 'Paint match', title: 'Could not get a match', body: String(e?.message || e) });
-  }
-});
-drawPalette(); calText();
 
 /* ---------- settings ---------- */
-function openSettings(msg){
+function openSettings(){
   $('key').value = store.get('key', '');
   $('model').value = store.get('model', 'claude-sonnet-5-5');
-  $('lang').value = store.get('lang', 'eng');
-  if (msg) chip(msg);
+  $('lang').value = store.get('lang', 'rus+eng');
   $('dlg').showModal();
 }
-$('gear').addEventListener('click', () => openSettings());
+$('gear').addEventListener('click', openSettings);
 $('dlg').addEventListener('close', () => {
   if ($('dlg').returnValue !== 'save') return;
-  store.set('key', $('key').value.trim());
-  store.set('model', $('model').value);
-  store.set('lang', $('lang').value);
-  chip('Saved');
-  setTimeout(() => chip(''), 1200);
+  store.set('key', $('key').value.trim()); store.set('model', $('model').value); store.set('lang', $('lang').value);
+  chip('Сохранено', 1200);
 });
 
-/* warm up the detector while the start screen shows */
+loadPaints();
 if (window.cocoSsd) loadModel().catch(() => {});
 }
 </script>
