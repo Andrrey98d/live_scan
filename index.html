@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Live Scan">
+<meta name="theme-color" content="#000000">
+<title>Live Scan</title>
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23000'/%3E%3Cpath d='M40 70V40h30M110 40h30v30M140 110v30h-30M70 140H40v-30' stroke='%23fff' stroke-width='10' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='90' cy='90' r='22' fill='%23ff5a4e'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--acc:#ff5a4e;--ink:#fff;--glass:rgba(20,20,22,.72);--line:rgba(255,255,255,.18)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0}
+#stage{position:fixed;inset:0}
+video,#ov{position:absolute;inset:0;width:100%;height:100%}
+video{object-fit:cover;background:#000}
+#ov{touch-action:manipulation}
+.top{position:fixed;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:3}
+.seg{display:flex;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:4px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.seg button{border:0;background:none;color:#fff;font:600 15px Inter,sans-serif;min-height:40px;padding:0 18px;border-radius:999px}
+.seg button[aria-pressed=true]{background:#fff;color:#000}
+.icon{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--glass);color:#fff;display:grid;place-items:center;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.icon svg{width:22px;height:22px}
+.chip{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 64px);background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;z-index:3;max-width:90vw;text-align:center;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.chip:empty{display:none}
+.bottom{position:fixed;left:0;right:0;bottom:0;padding:10px 20px calc(env(safe-area-inset-bottom) + 18px);z-index:3;display:flex;flex-direction:column;gap:12px;align-items:stretch}
+.ctrl{display:flex;justify-content:space-between;align-items:center;max-width:420px;width:100%;margin:0 auto}
+.shutter{width:80px;height:80px;border-radius:50%;background:var(--acc);border:5px solid #000;box-shadow:0 0 0 3px #fff;color:#fff;font:700 13px "Space Grotesk",sans-serif;display:grid;place-items:center}
+.small{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:#ddd;background:none;border:0;font-family:inherit;width:72px}
+.small .icon{width:50px;height:50px}
+.small[aria-pressed=true] .icon{background:#fff;color:#000}
+#textPanel{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:12px;max-width:640px;width:100%;margin:0 auto;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+#liveText{max-height:24vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;margin:0 0 10px;color:#f4f4f4}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.1);color:#fff;font:600 15px Inter,sans-serif;border-radius:12px;padding:0 16px;min-height:44px}
+.btn.pri{background:#fff;color:#000;border-color:#fff}
+.btn:disabled{opacity:.45}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#141416;border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);max-height:72vh;overflow:auto;transform:translateY(105%);transition:transform .25s ease}
+#sheet.open{transform:none}
+#sheet .grab{width:40px;height:5px;border-radius:3px;background:#555;margin:-6px auto 12px}
+#sheet .tag{display:inline-block;background:var(--acc);border-radius:999px;font-size:13px;font-weight:600;padding:2px 10px;margin-bottom:8px}
+#sheet h2{font-size:28px;margin-bottom:8px}
+#sBody{white-space:pre-wrap;color:#e8e8ea;margin:0 0 12px}
+#sFacts{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+#sFacts li{border-top:2px solid #333;padding-top:6px}
+#sFacts small{display:block;color:#a3a3ab;font-size:13px}
+#sSrc{color:#a3a3ab;font-size:13px;margin:0 0 12px}
+#sSrc a{color:#fff}
+.start{position:fixed;inset:0;z-index:6;background:#000;display:grid;place-items:center;padding:24px;text-align:center}
+.start .box{max-width:420px}
+.start h1{font-size:42px;margin:18px 0 10px}
+.start p{color:#c8c8cc;margin:0 0 22px}
+.start .frame{width:150px;height:150px;margin:0 auto;position:relative}
+.start .frame i{position:absolute;width:44px;height:44px;border:4px solid #fff}
+.start .frame i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0;border-radius:14px 0 0 0}
+.start .frame i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0;border-radius:0 14px 0 0}
+.start .frame i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0;border-radius:0 0 0 14px}
+.start .frame i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0;border-radius:0 0 14px 0}
+.start .frame b{position:absolute;inset:50px;border-radius:50%;background:var(--acc)}
+.start .err{color:var(--acc);margin-top:16px}
+dialog{background:#141416;color:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;width:min(440px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h2{font-size:22px;margin-bottom:12px}
+dialog label{display:block;font-size:14px;color:#c8c8cc;margin:12px 0 4px}
+dialog input,dialog select{width:100%;font:16px Inter,sans-serif;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#000;color:#fff;padding:0 12px}
+dialog p{font-size:13px;color:#a3a3ab;margin:6px 0 0}
+dialog a{color:#fff}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){#sheet{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="start" id="start">
+  <div class="box">
+    <div class="frame"><i></i><i></i><i></i><i></i><b></b></div>
+    <h1>Live Scan</h1>
+    <p>Point your camera at things. Objects get labelled live, text is read as you move. Tap a label for info, or tap the red button to ask Claude about anything in view.</p>
+    <button class="btn pri" id="go" type="button" style="min-width:200px">Start camera</button>
+    <p class="err" id="startErr" role="alert"></p>
+  </div>
+</div>
+
+<div id="stage">
+  <video id="vid" playsinline muted autoplay></video>
+  <canvas id="ov" aria-label="Camera view with detected objects and text"></canvas>
+</div>
+
+<div class="top">
+  <div class="seg" role="group" aria-label="Scan mode">
+    <button type="button" data-m="obj" aria-pressed="true">Objects</button>
+    <button type="button" data-m="txt" aria-pressed="false">Text</button>
+  </div>
+  <button class="icon" id="gear" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</div>
+<div class="chip" id="chip" role="status"></div>
+
+<div class="bottom">
+  <div id="textPanel" hidden>
+    <p id="liveText">Point at some text…</p>
+    <div class="row">
+      <button class="btn" id="copy" type="button">Copy</button>
+      <button class="btn pri" id="explain" type="button">Explain with Claude</button>
+    </div>
+  </div>
+  <div class="ctrl">
+    <button class="small" id="freeze" type="button" aria-pressed="false"><span class="icon"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></span><span id="freezeLbl">Freeze</span></button>
+    <button class="shutter" id="shoot" type="button" aria-label="Ask Claude what this is">ASK</button>
+    <button class="small" id="flip" type="button"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9 13a3 3 0 0 1 5-2l1 1M15 13a3 3 0 0 1-5 2l-1-1"/></svg></span>Flip</button>
+  </div>
+</div>
+
+<section id="sheet" aria-live="polite" aria-label="Details">
+  <div class="grab"></div>
+  <span class="tag" id="sTag"></span>
+  <h2 id="sTitle"></h2>
+  <p id="sBody"></p>
+  <ul id="sFacts"></ul>
+  <p id="sSrc"></p>
+  <div class="row">
+    <button class="btn pri" id="sAsk" type="button">Ask Claude for more</button>
+    <button class="btn" id="sClose" type="button">Close</button>
+  </div>
+</section>
+
+<dialog id="dlg">
+  <form method="dialog" id="setForm">
+    <h2>Settings</h2>
+    <label for="key">Claude API key (optional)</label>
+    <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
+    <p>Needed only for the red ASK button and "Explain". Get one at <a href="https://platform.claude.com/" target="_blank" rel="noopener">platform.claude.com</a>; usage is billed there. The key is stored only on this phone.</p>
+    <label for="model">Claude model</label>
+    <select id="model">
+      <option value="claude-sonnet-5-5">Sonnet 5.5 (best answers)</option>
+      <option value="claude-haiku-5-5">Haiku 5.5 (faster, cheaper)</option>
+    </select>
+    <label for="lang">Text language</label>
+    <select id="lang">
+      <option value="eng">English</option>
+      <option value="eng+ukr">English + Ukrainian</option>
+      <option value="eng+rus">English + Russian</option>
+      <option value="eng+deu">English + German</option>
+      <option value="eng+fra">English + French</option>
+      <option value="eng+spa">English + Spanish</option>
+      <option value="eng+pol">English + Polish</option>
+    </select>
+    <div class="row" style="margin-top:18px">
+      <button class="btn pri" value="save" type="submit">Save</button>
+      <button class="btn" value="cancel" type="submit" formnovalidate>Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const vid = $('vid'), ov = $('ov'), ctx = ov.getContext('2d');
+const store = {
+  get(k, d){ try { const v = localStorage.getItem('livescan.' + k); return v === null ? d : v; } catch { return d; } },
+  set(k, v){ try { localStorage.setItem('livescan.' + k, v); } catch {} }
+};
+let mode = 'obj', frozen = false, facing = 'environment', stream = null;
+let model = null, worker = null, workerLang = '', loadingOCR = null;
+let boxes = [], words = [], lastText = '', sheetCtx = null, running = false;
+
+const chip = t => { $('chip').textContent = t || ''; };
+
+/* ---------- camera ---------- */
+async function startCam(){
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 720 } } });
+  vid.srcObject = stream;
+  await vid.play();
+}
+
+function size(){
+  const d = devicePixelRatio || 1;
+  ov.width = innerWidth * d; ov.height = innerHeight * d;
+  ctx.setTransform(d, 0, 0, d, 0, 0);
+}
+addEventListener('resize', size);
+
+/* map video pixels -> screen (object-fit: cover) */
+function map(){
+  const vw = vid.videoWidth, vh = vid.videoHeight, W = innerWidth, H = innerHeight;
+  const s = Math.max(W / vw, H / vh);
+  return { s, ox: (W - vw * s) / 2, oy: (H - vh * s) / 2 };
+}
+const toScreen = ([x, y, w, h], m) => ({ x: m.ox + x * m.s, y: m.oy + y * m.s, w: w * m.s, h: h * m.s });
+
+/* ---------- drawing ---------- */
+function draw(){
+  ctx.clearRect(0, 0, innerWidth, innerHeight);
+  ctx.font = '600 15px Inter, system-ui, sans-serif';
+  if (mode === 'obj') {
+    for (const b of boxes) {
+      const r = b.r;
+      ctx.lineWidth = 3; ctx.strokeStyle = '#ff5a4e';
+      ctx.beginPath(); ctx.roundRect ? ctx.roundRect(r.x, r.y, r.w, r.h, 12) : ctx.rect(r.x, r.y, r.w, r.h); ctx.stroke();
+      const t = `${b.label}  ${Math.round(b.score * 100)}%  ⓘ`;
+      const tw = ctx.measureText(t).width + 18, ty = Math.max(r.y - 34, 4);
+      ctx.fillStyle = '#ff5a4e';
+      ctx.beginPath(); ctx.roundRect ? ctx.roundRect(r.x, ty, tw, 28, 14) : ctx.rect(r.x, ty, tw, 28); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.fillText(t, r.x + 9, ty + 19);
+      b.tag = { x: r.x, y: ty, w: tw, h: 28 };
+    }
+  } else {
+    ctx.fillStyle = 'rgba(255,90,78,.28)'; ctx.strokeStyle = 'rgba(255,90,78,.9)'; ctx.lineWidth = 1.5;
+    for (const w of words) { ctx.fillRect(w.r.x, w.r.y, w.r.w, w.r.h); ctx.strokeRect(w.r.x, w.r.y, w.r.w, w.r.h); }
+  }
+}
+
+/* ---------- object detection ---------- */
+async function loadModel(){
+  if (model) return model;
+  chip('Loading object detector…');
+  model = await cocoSsd.load({ base: 'lite_mobilenet_v2' });
+  chip('');
+  return model;
+}
+async function objStep(){
+  await loadModel();
+  if (mode !== 'obj' || frozen) return;
+  const preds = await model.detect(vid, 8, 0.55);
+  const m = map();
+  boxes = preds.map(p => ({ label: p.class, score: p.score, raw: p.bbox, r: toScreen(p.bbox, m) }));
+  if (mode === 'obj' && !frozen) draw();
+  if (!boxes.length) chip('Point at an object, or tap ASK for anything');
+  else chip('');
+}
+
+/* ---------- live text ---------- */
+const off = document.createElement('canvas'), offCtx = off.getContext('2d', { willReadFrequently: true });
+async function loadOCR(){
+  const lang = store.get('lang', 'eng');
+  if (worker && workerLang === lang) return worker;
+  if (loadingOCR) return loadingOCR;
+  loadingOCR = (async () => {
+    chip('Loading text reader…');
+    if (worker) { try { await worker.terminate(); } catch {} worker = null; }
+    const w = await Tesseract.createWorker(lang, 1, {
+      logger: l => { if (l.status && l.progress < 1 && /load/i.test(l.status)) chip(`Loading text reader… ${Math.round(l.progress * 100)}%`); }
+    });
+    worker = w; workerLang = lang; chip(''); loadingOCR = null;
+    return w;
+  })();
+  try { return await loadingOCR; } catch (e) { loadingOCR = null; throw e; }
+}
+async function txtStep(){
+  await loadOCR();
+  if (mode !== 'txt' || frozen) return;
+  const vw = vid.videoWidth, vh = vid.videoHeight, k = Math.min(1, 1100 / Math.max(vw, vh));
+  off.width = Math.round(vw * k); off.height = Math.round(vh * k);
+  offCtx.filter = 'grayscale(1) contrast(1.25)';
+  offCtx.drawImage(vid, 0, 0, off.width, off.height);
+  const { data } = await worker.recognize(off);
+  if (mode !== 'txt' || frozen) return;
+  const m = map();
+  words = (data.words || []).filter(w => w.confidence > 60 && /\w/.test(w.text))
+    .map(w => ({ text: w.text, r: toScreen([w.bbox.x0 / k, w.bbox.y0 / k, (w.bbox.x1 - w.bbox.x0) / k, (w.bbox.y1 - w.bbox.y0) / k], m) }));
+  draw();
+  const good = (data.lines || []).filter(l => l.confidence > 55).map(l => l.text.trim()).filter(Boolean).join('\n');
+  if (good) { lastText = good; $('liveText').textContent = good; }
+  chip(words.length ? '' : 'Hold steady over some text…');
+}
+
+/* ---------- main loop ---------- */
+async function loop(){
+  if (running) return; running = true;
+  while (true) {
+    if (!frozen && vid.readyState >= 2) {
+      try { mode === 'obj' ? await objStep() : await txtStep(); }
+      catch (e) { chip('Scanner error: ' + (e?.message || e)); await new Promise(r => setTimeout(r, 1500)); }
+    }
+    await new Promise(r => requestAnimationFrame(r));
+  }
+}
+
+/* ---------- UI ---------- */
+$('go').addEventListener('click', async () => {
+  $('startErr').textContent = '';
+  if (!navigator.mediaDevices?.getUserMedia) { $('startErr').textContent = 'This browser cannot open the camera here. Open the page in Safari over https.'; return; }
+  try {
+    await startCam(); size(); $('start').hidden = true; loop();
+  } catch (e) {
+    $('startErr').textContent = e?.name === 'NotAllowedError'
+      ? 'Camera permission was denied. Allow it in Settings → Safari → Camera, then try again.'
+      : 'Could not start the camera: ' + (e?.message || e);
+  }
+});
+
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+  mode = b.dataset.m;
+  document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  boxes = []; words = []; draw(); chip('');
+  $('textPanel').hidden = mode !== 'txt';
+}));
+
+function setFrozen(f){
+  frozen = f;
+  $('freeze').setAttribute('aria-pressed', f);
+  $('freezeLbl').textContent = f ? 'Resume' : 'Freeze';
+  if (f) vid.pause(); else { vid.play().catch(() => {}); }
+}
+$('freeze').addEventListener('click', () => setFrozen(!frozen));
+
+$('flip').addEventListener('click', async () => {
+  facing = facing === 'environment' ? 'user' : 'environment';
+  try { await startCam(); } catch (e) { chip('Could not switch camera'); }
+});
+
+ov.addEventListener('click', e => {
+  if (mode !== 'obj') return;
+  const x = e.clientX, y = e.clientY;
+  const hit = boxes.find(b => b.tag && x >= b.tag.x && x <= b.tag.x + b.tag.w && y >= b.tag.y && y <= b.tag.y + b.tag.h)
+           || boxes.find(b => x >= b.r.x && x <= b.r.x + b.r.w && y >= b.r.y && y <= b.r.y + b.r.h);
+  if (hit) showObject(hit);
+});
+
+$('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(lastText); $('copy').textContent = 'Copied'; }
+  catch { $('copy').textContent = 'Copy failed'; }
+  setTimeout(() => $('copy').textContent = 'Copy', 1800);
+});
+
+/* ---------- sheet ---------- */
+function openSheet({ tag, title, body, facts = [], src = null }){
+  $('sTag').textContent = tag || '';
+  $('sTitle').textContent = title || '';
+  $('sBody').textContent = body || '';
+  const ul = $('sFacts'); ul.textContent = '';
+  facts.forEach(f => { const li = document.createElement('li'), s = document.createElement('small'), b = document.createElement('strong'); s.textContent = f.label; b.textContent = f.value; li.append(s, b); ul.append(li); });
+  const p = $('sSrc'); p.textContent = '';
+  if (src && /^https:\/\//.test(src.url)) { p.append('Source: '); const a = document.createElement('a'); a.href = src.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = src.name; p.append(a); }
+  $('sheet').classList.add('open');
+}
+$('sClose').addEventListener('click', () => { $('sheet').classList.remove('open'); if (frozen) setFrozen(false); });
+
+const WIKI = { person: 'Human', tv: 'Television', 'cell phone': 'Mobile phone', 'dining table': 'Table (furniture)', 'potted plant': 'Houseplant', 'sports ball': 'Ball', 'hair drier': 'Hair dryer', mouse: 'Computer mouse', remote: 'Remote control', keyboard: 'Computer keyboard', couch: 'Couch', bed: 'Bed', oven: 'Oven', sink: 'Sink', 'wine glass': 'Wine glass', 'baseball glove': 'Baseball glove', 'fire hydrant': 'Fire hydrant', 'stop sign': 'Stop sign', 'parking meter': 'Parking meter', 'teddy bear': 'Teddy bear' };
+
+async function showObject(b){
+  setFrozen(true);
+  const crop = cropFrame(b.raw);
+  sheetCtx = { kind: 'obj', label: b.label, image: crop };
+  openSheet({ tag: `Detected · ${Math.round(b.score * 100)}%`, title: cap(b.label), body: 'Looking it up…' });
+  try {
+    const t = WIKI[b.label] || cap(b.label);
+    const r = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(t));
+    if (!r.ok) throw 0;
+    const j = await r.json();
+    if (sheetCtx?.label !== b.label) return;
+    openSheet({ tag: `Detected · ${Math.round(b.score * 100)}%`, title: cap(b.label), body: String(j.extract || 'No summary found.'),
+      src: j.content_urls?.mobile?.page ? { url: String(j.content_urls.mobile.page), name: 'Wikipedia' } : null });
+  } catch {
+    if (sheetCtx?.label === b.label) $('sBody').textContent = 'No quick info found. Tap "Ask Claude for more" for details about this exact item.';
+  }
+}
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+/* ---------- frames ---------- */
+function frameCanvas(max = 1280){
+  const vw = vid.videoWidth, vh = vid.videoHeight, k = Math.min(1, max / Math.max(vw, vh));
+  const c = document.createElement('canvas'); c.width = Math.round(vw * k); c.height = Math.round(vh * k);
+  c.getContext('2d').drawImage(vid, 0, 0, c.width, c.height); return c;
+}
+function cropFrame([x, y, w, h]){
+  const pad = 0.25, vw = vid.videoWidth, vh = vid.videoHeight;
+  const x0 = Math.max(0, x - w * pad), y0 = Math.max(0, y - h * pad), x1 = Math.min(vw, x + w * (1 + pad)), y1 = Math.min(vh, y + h * (1 + pad));
+  const k = Math.min(1, 1024 / Math.max(x1 - x0, y1 - y0));
+  const c = document.createElement('canvas'); c.width = Math.round((x1 - x0) * k); c.height = Math.round((y1 - y0) * k);
+  c.getContext('2d').drawImage(vid, x0, y0, x1 - x0, y1 - y0, 0, 0, c.width, c.height); return c;
+}
+
+/* ---------- Claude ---------- */
+const FORMAT = `Reply in plain text, no markdown. Line 1: a short title (max 6 words). Then 2-4 sentences: what it is and the most useful thing to know; say so if you are unsure. Then up to 5 lines formatted exactly "Label: value" with useful facts (for objects: type, brand/model or species, typical use, typical price range, care or safety notes; for text: language, document type, key dates, amounts, names, an English translation if not English).`;
+
+async function askClaude(prompt, canvas){
+  const key = store.get('key', '');
+  if (!key) { openSettings('Add your Claude API key to use ASK and Explain.'); throw { quiet: true }; }
+  const content = [];
+  if (canvas) content.push({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: canvas.toDataURL('image/jpeg', 0.85).split(',')[1] } });
+  content.push({ type: 'text', text: prompt });
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+    body: JSON.stringify({ model: store.get('model', 'claude-sonnet-5-5'), max_tokens: 700, messages: [{ role: 'user', content }] })
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw { message: j?.error?.message || ('HTTP ' + r.status) };
+  return (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('\n').trim();
+}
+
+function showAnswer(tag, text){
+  const lines = text.split('\n').map(s => s.trim()).filter(Boolean);
+  const title = (lines.shift() || 'Result').replace(/^#+\s*|\*\*/g, '');
+  const facts = [], body = [];
+  for (const l of lines) {
+    const m = l.match(/^[-•]?\s*([^:]{2,28}):\s+(.+)$/);
+    if (m && facts.length < 6 && body.length) facts.push({ label: m[1], value: m[2] }); else body.push(l);
+  }
+  openSheet({ tag, title, body: body.join('\n'), facts });
+}
+
+async function run(tag, prompt, canvas){
+  openSheet({ tag, title: 'Asking Claude…', body: '' });
+  try { showAnswer(tag, await askClaude(prompt, canvas)); }
+  catch (e) {
+    if (e?.quiet) { $('sheet').classList.remove('open'); return; }
+    openSheet({ tag, title: 'Could not get an answer', body: String(e?.message || e) });
+  }
+}
+
+$('shoot').addEventListener('click', () => {
+  if (vid.readyState < 2) return;
+  const c = frameCanvas();
+  setFrozen(true);
+  sheetCtx = { kind: 'frame', image: c };
+  run('Claude', `This is a photo from a phone camera. Identify the main thing in view; if it is mainly text, read it and explain what it is. ${FORMAT}`, c);
+});
+$('sAsk').addEventListener('click', () => {
+  if (!sheetCtx) return;
+  if (sheetCtx.kind === 'obj') run('Claude', `A detector labelled the main thing in this phone photo as "${sheetCtx.label}". Identify it as specifically as you can (exact kind, brand, model, species). ${FORMAT}`, sheetCtx.image);
+  else if (sheetCtx.kind === 'text') run('Claude', `Give more detail and context about this text scanned by a phone camera:\n"""${sheetCtx.text}"""\n${FORMAT}`);
+  else run('Claude', `Tell me more about the main thing in this phone photo: history, how it is used, tips. ${FORMAT}`, sheetCtx.image);
+});
+$('explain').addEventListener('click', () => {
+  if (!lastText) { chip('No text read yet'); return; }
+  setFrozen(true);
+  sheetCtx = { kind: 'text', text: lastText };
+  run('Text', `This text was read live by a phone camera (it may contain OCR mistakes; fix them silently). Explain what it is and what it says.\n"""${lastText}"""\n${FORMAT}`);
+});
+
+/* ---------- settings ---------- */
+function openSettings(msg){
+  $('key').value = store.get('key', '');
+  $('model').value = store.get('model', 'claude-sonnet-5-5');
+  $('lang').value = store.get('lang', 'eng');
+  if (msg) chip(msg);
+  $('dlg').showModal();
+}
+$('gear').addEventListener('click', () => openSettings());
+$('dlg').addEventListener('close', () => {
+  if ($('dlg').returnValue !== 'save') return;
+  store.set('key', $('key').value.trim());
+  store.set('model', $('model').value);
+  store.set('lang', $('lang').value);
+  chip('Saved');
+  setTimeout(() => chip(''), 1200);
+});
+
+/* warm up the detector while the start screen shows */
+if (window.cocoSsd) loadModel().catch(() => {});
+}
+</script>
+</body>
+</html>
