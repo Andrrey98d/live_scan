@@ -71,6 +71,26 @@ dialog label{display:block;font-size:14px;color:#c8c8cc;margin:12px 0 4px}
 dialog input,dialog select{width:100%;font:16px Inter,sans-serif;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#000;color:#fff;padding:0 12px}
 dialog p{font-size:13px;color:#a3a3ab;margin:6px 0 0}
 dialog a{color:#fff}
+.seg button{padding:0 14px}
+#colorPanel{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:10px;max-width:640px;width:100%;margin:0 auto;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.cTop{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+#cSw{width:48px;height:48px;border-radius:12px;border:2px solid #fff;flex:none;background:#888}
+#cHex{font:700 20px "Space Grotesk",sans-serif;line-height:1.1}
+#cName,#cMeta{font-size:13px;color:#c8c8cc;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sws{display:flex;gap:6px;overflow-x:auto;margin-bottom:6px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.sws::-webkit-scrollbar{display:none}
+.sws button{flex:none;width:34px;height:34px;border-radius:9px;border:1px solid rgba(255,255,255,.35);scroll-snap-align:start}
+.swl{font-size:12px;color:#a3a3ab;margin:0 0 3px}
+.cRow{display:flex;gap:6px}
+.cRow .btn{flex:1 1 0;min-height:40px;padding:0 4px;font-size:13px;white-space:nowrap}
+#cCal{font-size:12px;color:#a3a3ab;margin:6px 0 0;line-height:1.3}
+#cCal button{background:none;border:0;color:#fff;text-decoration:underline;font:inherit;padding:0 4px;min-height:32px}
+.plist{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px}
+.plist li{display:flex;gap:12px;align-items:center}
+.plist i{width:48px;height:48px;border-radius:10px;flex:none;border:1px solid #444}
+.plist b{display:block}
+.plist small{color:#a3a3ab;font-size:13px}
+.plist h3{font:700 16px "Space Grotesk",sans-serif;margin:6px 0 0}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){#sheet{transition:none}}
 </style>
@@ -96,6 +116,7 @@ dialog a{color:#fff}
   <div class="seg" role="group" aria-label="Scan mode">
     <button type="button" data-m="obj" aria-pressed="true">Objects</button>
     <button type="button" data-m="txt" aria-pressed="false">Text</button>
+    <button type="button" data-m="col" aria-pressed="false">Color</button>
   </div>
   <button class="icon" id="gear" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </div>
@@ -108,6 +129,23 @@ dialog a{color:#fff}
       <button class="btn" id="copy" type="button">Copy</button>
       <button class="btn pri" id="explain" type="button">Explain with Claude</button>
     </div>
+  </div>
+  <div id="colorPanel" hidden>
+    <div class="cTop">
+      <div id="cSw"></div>
+      <div><div id="cHex">#——————</div><div id="cName">Aim the circle at a color</div><div id="cMeta"></div></div>
+    </div>
+    <p class="swl">Goes with (tap to copy)</p>
+    <div class="sws" id="cHarm"></div>
+    <p class="swl" id="palLbl" hidden>My palette (tap to load)</p>
+    <div class="sws" id="cPal"></div>
+    <div class="cRow">
+      <button class="btn" id="cSave" type="button">+ Save</button>
+      <button class="btn" id="cCopy" type="button">Copy HEX</button>
+      <button class="btn pri" id="cMatch" type="button">Match paint</button>
+      <button class="btn" id="cWhite" type="button">White ref</button>
+    </div>
+    <p id="cCal"></p>
   </div>
   <div class="ctrl">
     <button class="small" id="freeze" type="button" aria-pressed="false"><span class="icon"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></span><span id="freezeLbl">Freeze</span></button>
@@ -122,6 +160,7 @@ dialog a{color:#fff}
   <h2 id="sTitle"></h2>
   <p id="sBody"></p>
   <ul id="sFacts"></ul>
+  <ul class="plist" id="sList"></ul>
   <p id="sSrc"></p>
   <div class="row">
     <button class="btn pri" id="sAsk" type="button">Ask Claude for more</button>
@@ -213,22 +252,30 @@ function draw(){
       ctx.fillStyle = '#fff'; ctx.fillText(t, r.x + 9, ty + 19);
       b.tag = { x: r.x, y: ty, w: tw, h: 28 };
     }
-  } else {
+  } else if (mode === 'txt') {
     ctx.fillStyle = 'rgba(255,90,78,.28)'; ctx.strokeStyle = 'rgba(255,90,78,.9)'; ctx.lineWidth = 1.5;
     for (const w of words) { ctx.fillRect(w.r.x, w.r.y, w.r.w, w.r.h); ctx.strokeRect(w.r.x, w.r.y, w.r.w, w.r.h); }
+  } else if (mode === 'col' && vid.videoWidth) {
+    const m = map(), p = samplePoint(), x = m.ox + p.x * m.s, y = m.oy + p.y * m.s, r = Math.max(14, p.r * m.s);
+    ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.beginPath(); ctx.arc(x, y, r + 3, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, r + 3, 0, Math.PI * 2); ctx.stroke();
+    if (col) { ctx.lineWidth = 10; ctx.strokeStyle = col.hex; ctx.beginPath(); ctx.arc(x, y, r + 12, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.lineWidth = 1.5; ctx.strokeStyle = '#fff';
+    ctx.beginPath(); ctx.moveTo(x - 6, y); ctx.lineTo(x + 6, y); ctx.moveTo(x, y - 6); ctx.lineTo(x, y + 6); ctx.stroke();
   }
 }
 
 /* ---------- object detection ---------- */
-async function loadModel(){
-  if (model) return model;
-  chip('Loading object detector…');
-  model = await cocoSsd.load({ base: 'lite_mobilenet_v2' });
-  chip('');
-  return model;
+let modelP = null;
+function loadModel(){
+  if (!modelP) {
+    if (mode === 'obj') chip('Loading object detector…');
+    modelP = cocoSsd.load({ base: 'lite_mobilenet_v2' }).then(m => { model = m; if (mode === 'obj') chip(''); return m; }, e => { modelP = null; throw e; });
+  }
+  return modelP;
 }
 async function objStep(){
-  await loadModel();
+  if (!model) { loadModel().catch(() => chip('Could not load the object detector. Check your connection.')); await new Promise(r => setTimeout(r, 250)); return; }
   if (mode !== 'obj' || frozen) return;
   const preds = await model.detect(vid, 8, 0.55);
   const m = map();
@@ -278,7 +325,7 @@ async function loop(){
   if (running) return; running = true;
   while (true) {
     if (!frozen && vid.readyState >= 2) {
-      try { mode === 'obj' ? await objStep() : await txtStep(); }
+      try { mode === 'obj' ? await objStep() : mode === 'txt' ? await txtStep() : await colStep(); }
       catch (e) { chip('Scanner error: ' + (e?.message || e)); await new Promise(r => setTimeout(r, 1500)); }
     }
     await new Promise(r => requestAnimationFrame(r));
@@ -303,6 +350,8 @@ document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click'
   document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
   boxes = []; words = []; draw(); chip('');
   $('textPanel').hidden = mode !== 'txt';
+  $('colorPanel').hidden = mode !== 'col';
+  if (mode === 'col') { chip('Tap anywhere to sample there · Freeze to pick precisely'); setTimeout(() => { if (mode === 'col') chip(''); }, 3500); draw(); }
 }));
 
 function setFrozen(f){
@@ -319,6 +368,12 @@ $('flip').addEventListener('click', async () => {
 });
 
 ov.addEventListener('click', e => {
+  if (mode === 'col') {
+    if (!vid.videoWidth) return;
+    const m = map();
+    pick = { x: Math.min(vid.videoWidth, Math.max(0, (e.clientX - m.ox) / m.s)), y: Math.min(vid.videoHeight, Math.max(0, (e.clientY - m.oy) / m.s)) };
+    smooth = null; sampleNow(); return;
+  }
   if (mode !== 'obj') return;
   const x = e.clientX, y = e.clientY;
   const hit = boxes.find(b => b.tag && x >= b.tag.x && x <= b.tag.x + b.tag.w && y >= b.tag.y && y <= b.tag.y + b.tag.h)
@@ -339,6 +394,7 @@ function openSheet({ tag, title, body, facts = [], src = null }){
   $('sBody').textContent = body || '';
   const ul = $('sFacts'); ul.textContent = '';
   facts.forEach(f => { const li = document.createElement('li'), s = document.createElement('small'), b = document.createElement('strong'); s.textContent = f.label; b.textContent = f.value; li.append(s, b); ul.append(li); });
+  $('sList').textContent = '';
   const p = $('sSrc'); p.textContent = '';
   if (src && /^https:\/\//.test(src.url)) { p.append('Source: '); const a = document.createElement('a'); a.href = src.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = src.name; p.append(a); }
   $('sheet').classList.add('open');
@@ -383,7 +439,7 @@ function cropFrame([x, y, w, h]){
 /* ---------- Claude ---------- */
 const FORMAT = `Reply in plain text, no markdown. Line 1: a short title (max 6 words). Then 2-4 sentences: what it is and the most useful thing to know; say so if you are unsure. Then up to 5 lines formatted exactly "Label: value" with useful facts (for objects: type, brand/model or species, typical use, typical price range, care or safety notes; for text: language, document type, key dates, amounts, names, an English translation if not English).`;
 
-async function askClaude(prompt, canvas){
+async function askClaude(prompt, canvas, maxTokens = 700){
   const key = store.get('key', '');
   if (!key) { openSettings('Add your Claude API key to use ASK and Explain.'); throw { quiet: true }; }
   const content = [];
@@ -392,7 +448,7 @@ async function askClaude(prompt, canvas){
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
-    body: JSON.stringify({ model: store.get('model', 'claude-sonnet-5-5'), max_tokens: 700, messages: [{ role: 'user', content }] })
+    body: JSON.stringify({ model: store.get('model', 'claude-sonnet-5-5'), max_tokens: maxTokens, messages: [{ role: 'user', content }] })
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw { message: j?.error?.message || ('HTTP ' + r.status) };
@@ -429,6 +485,7 @@ $('shoot').addEventListener('click', () => {
 $('sAsk').addEventListener('click', () => {
   if (!sheetCtx) return;
   if (sheetCtx.kind === 'obj') run('Claude', `A detector labelled the main thing in this phone photo as "${sheetCtx.label}". Identify it as specifically as you can (exact kind, brand, model, species). ${FORMAT}`, sheetCtx.image);
+  else if (sheetCtx.kind === 'color') run('Claude', `I measured a wall/surface color with my phone camera: ${sheetCtx.hex} (LRV about ${sheetCtx.lrv}). Give practical decorating advice for painting a room this color: which rooms and light directions suit it, what finish to choose, what floor, furniture and textile colors go with it, and common mistakes. ${FORMAT}`)
   else if (sheetCtx.kind === 'text') run('Claude', `Give more detail and context about this text scanned by a phone camera:\n"""${sheetCtx.text}"""\n${FORMAT}`);
   else run('Claude', `Tell me more about the main thing in this phone photo: history, how it is used, tips. ${FORMAT}`, sheetCtx.image);
 });
@@ -438,6 +495,182 @@ $('explain').addEventListener('click', () => {
   sheetCtx = { kind: 'text', text: lastText };
   run('Text', `This text was read live by a phone camera (it may contain OCR mistakes; fix them silently). Explain what it is and what it says.\n"""${lastText}"""\n${FORMAT}`);
 });
+
+/* ---------- color ---------- */
+let col = null, pick = null, smooth = null, lastColUi = 0;
+let gains = null;
+try { gains = JSON.parse(store.get('white', 'null')); } catch {}
+const cv = document.createElement('canvas'), cvx = cv.getContext('2d', { willReadFrequently: true });
+const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+const unlin = c => { c = c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055; return Math.round(Math.min(1, Math.max(0, c)) * 255); };
+const hex = ([r, g, b]) => '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+const fromHex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+function lab([r, g, b]){
+  const R = lin(r), G = lin(g), B = lin(b);
+  let X = (R * .4124 + G * .3576 + B * .1805) / .95047, Y = R * .2126 + G * .7152 + B * .0722, Z = (R * .0193 + G * .1192 + B * .9505) / 1.08883;
+  const f = t => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+  X = f(X); Y = f(Y); Z = f(Z);
+  return [116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)];
+}
+const lrv = ([r, g, b]) => Math.round((lin(r) * .2126 + lin(g) * .7152 + lin(b) * .0722) * 100);
+function hsl([r, g, b]){
+  r /= 255; g /= 255; b /= 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+  let h = 0, s = 0;
+  if (d) { s = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360; }
+  return [h, s, l];
+}
+function rgbFromHsl(h, s, l){
+  h = ((h % 360) + 360) % 360; s = Math.min(1, Math.max(0, s)); l = Math.min(1, Math.max(0, l));
+  const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2;
+  const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  return [r, g, b].map(v => Math.round((v + m) * 255));
+}
+const NAMES = 'Black 000000,Dim gray 696969,Gray 808080,Dark gray A9A9A9,Silver C0C0C0,Light gray D3D3D3,Gainsboro DCDCDC,White smoke F5F5F5,White FFFFFF,Snow FFFAFA,Ivory FFFFF0,Floral white FFFAF0,Linen FAF0E6,Old lace FDF5E6,Antique white FAEBD7,Seashell FFF5EE,Beige F5F5DC,Cornsilk FFF8DC,Lemon chiffon FFFACD,Light yellow FFFFE0,Papaya whip FFEFD5,Blanched almond FFEBCD,Bisque FFE4C4,Wheat F5DEB3,Moccasin FFE4B5,Navajo white FFDEAD,Peach puff FFDAB9,Misty rose FFE4E1,Lavender blush FFF0F5,Lavender E6E6FA,Alice blue F0F8FF,Azure F0FFFF,Mint cream F5FFFA,Honeydew F0FFF0,Tan D2B48C,Burlywood DEB887,Rosy brown BC8F8F,Sandy brown F4A460,Goldenrod DAA520,Dark goldenrod B8860B,Peru CD853F,Chocolate D2691E,Saddle brown 8B4513,Sienna A0522D,Brown A52A2A,Maroon 800000,Dark red 8B0000,Firebrick B22222,Crimson DC143C,Red FF0000,Indian red CD5C5C,Light coral F08080,Salmon FA8072,Dark salmon E9967A,Light salmon FFA07A,Coral FF7F50,Tomato FF6347,Orange red FF4500,Dark orange FF8C00,Orange FFA500,Gold FFD700,Yellow FFFF00,Khaki F0E68C,Pale goldenrod EEE8AA,Dark khaki BDB76B,Olive 808000,Olive drab 6B8E23,Dark olive green 556B2F,Yellow green 9ACD32,Lime green 32CD32,Lawn green 7CFC00,Pale green 98FB98,Light green 90EE90,Dark sea green 8FBC8F,Medium sea green 3CB371,Sea green 2E8B57,Forest green 228B22,Green 008000,Dark green 006400,Spring green 00FF7F,Medium aquamarine 66CDAA,Aquamarine 7FFFD4,Turquoise 40E0D0,Medium turquoise 48D1CC,Light sea green 20B2AA,Dark cyan 008B8B,Teal 008080,Cadet blue 5F9EA0,Pale turquoise AFEEEE,Light cyan E0FFFF,Cyan 00FFFF,Powder blue B0E0E6,Light blue ADD8E6,Sky blue 87CEEB,Light sky blue 87CEFA,Deep sky blue 00BFFF,Light steel blue B0C4DE,Steel blue 4682B4,Dodger blue 1E90FF,Cornflower blue 6495ED,Royal blue 4169E1,Blue 0000FF,Medium blue 0000CD,Dark blue 00008B,Navy 000080,Midnight blue 191970,Slate gray 708090,Light slate gray 778899,Dark slate gray 2F4F4F,Slate blue 6A5ACD,Dark slate blue 483D8B,Medium slate blue 7B68EE,Medium purple 9370DB,Rebecca purple 663399,Blue violet 8A2BE2,Indigo 4B0082,Dark orchid 9932CC,Dark violet 9400D3,Medium orchid BA55D3,Purple 800080,Dark magenta 8B008B,Thistle D8BFD8,Plum DDA0DD,Violet EE82EE,Orchid DA70D6,Magenta FF00FF,Medium violet red C71585,Pale violet red DB7093,Deep pink FF1493,Hot pink FF69B4,Light pink FFB6C1,Pink FFC0CB'
+  .split(',').map(s => { const i = s.lastIndexOf(' '), h = '#' + s.slice(i + 1); return { n: s.slice(0, i), lab: lab(fromHex(h)) }; });
+function nameOf(rgb){
+  const L = lab(rgb); let best = null, bd = 1e9;
+  for (const c of NAMES) { const d = (c.lab[0] - L[0]) ** 2 + (c.lab[1] - L[1]) ** 2 + (c.lab[2] - L[2]) ** 2; if (d < bd) { bd = d; best = c.n; } }
+  return (bd > 150 ? 'Close to ' : '') + best;
+}
+function tone([h, s, l]){
+  const temp = s < 0.08 ? 'neutral' : (h < 70 || h > 300) ? 'warm' : (h > 160 && h < 280) ? 'cool' : 'balanced';
+  const depth = l > 0.8 ? 'very light' : l > 0.6 ? 'light' : l > 0.4 ? 'mid-tone' : l > 0.2 ? 'deep' : 'very dark';
+  return `${depth}, ${temp}`;
+}
+
+function samplePoint(){
+  const vw = vid.videoWidth, vh = vid.videoHeight, r = Math.max(5, Math.round(Math.min(vw, vh) * 0.018));
+  if (pick) return { x: pick.x, y: pick.y, r };
+  /* default aim: middle of the clear area between the top bar and the color panel */
+  const m = map(), top = 70, bot = $('colorPanel').hidden ? innerHeight : $('colorPanel').getBoundingClientRect().top;
+  const sy = Math.max(top + 40, (top + bot) / 2);
+  return { x: (innerWidth / 2 - m.ox) / m.s, y: Math.min(vh - r, Math.max(r, (sy - m.oy) / m.s)), r };
+}
+function rawSample(){
+  const p = samplePoint(), d = p.r * 2;
+  cv.width = d; cv.height = d;
+  cvx.drawImage(vid, p.x - p.r, p.y - p.r, d, d, 0, 0, d, d);
+  const px = cvx.getImageData(0, 0, d, d).data, list = [];
+  for (let i = 0; i < px.length; i += 4) list.push([px[i], px[i + 1], px[i + 2], px[i] + px[i + 1] + px[i + 2]]);
+  list.sort((a, b) => a[3] - b[3]);
+  const keep = list.slice(Math.floor(list.length * 0.15), Math.ceil(list.length * 0.85)); /* drop glare and shadow pixels */
+  const s = [0, 0, 0]; for (const q of keep) { s[0] += lin(q[0]); s[1] += lin(q[1]); s[2] += lin(q[2]); }
+  return s.map(v => v / keep.length); /* linear */
+}
+function sampleNow(){
+  if (!vid.videoWidth) return;
+  let L = rawSample();
+  if (gains) L = L.map((v, i) => v * gains[i]);
+  smooth = smooth ? smooth.map((v, i) => v * 0.6 + L[i] * 0.4) : L;
+  const rgb = smooth.map(unlin);
+  col = { rgb, hex: hex(rgb), hsl: hsl(rgb), lrv: lrv(rgb) };
+  showColor(); draw();
+}
+async function colStep(){
+  if (mode !== 'col' || frozen) return;
+  sampleNow();
+  await new Promise(r => setTimeout(r, 120));
+}
+
+function swatchBtn(h, label, onTap){
+  const b = document.createElement('button'); b.type = 'button'; b.style.background = h;
+  b.setAttribute('aria-label', label + ' ' + h); b.title = label + ' ' + h;
+  b.addEventListener('click', onTap); return b;
+}
+const copyHex = async h => { try { await navigator.clipboard.writeText(h); chip('Copied ' + h); } catch { chip(h); } setTimeout(() => chip(''), 1500); };
+
+function showColor(){
+  if (!col) return;
+  const now = performance.now(); if (now - lastColUi < 100 && !frozen) return; lastColUi = now;
+  $('cSw').style.background = col.hex;
+  $('cHex').textContent = col.hex;
+  $('cName').textContent = nameOf(col.rgb) + ' · ' + tone(col.hsl);
+  $('cMeta').textContent = `RGB ${col.rgb.join(', ')} · LRV ${col.lrv}` + (gains ? ' · calibrated' : '');
+  const [h, s, l] = col.hsl, H = $('cHarm'); H.textContent = '';
+  const harm = [
+    ['Lighter', rgbFromHsl(h, s, l + 0.15)], ['Much lighter', rgbFromHsl(h, s * 0.8, l + 0.3)], ['Darker', rgbFromHsl(h, s, l - 0.15)],
+    ['Complement', rgbFromHsl(h + 180, s, l)], ['Analogous', rgbFromHsl(h + 30, s, l)], ['Analogous', rgbFromHsl(h - 30, s, l)],
+    ['Triadic', rgbFromHsl(h + 120, s, l)], ['Triadic', rgbFromHsl(h - 120, s, l)], ['Muted', rgbFromHsl(h, s * 0.4, l)]
+  ];
+  harm.forEach(([n, c]) => { const x = hex(c); H.append(swatchBtn(x, n, () => copyHex(x))); });
+}
+
+function drawPalette(){
+  let pal = []; try { pal = JSON.parse(store.get('palette', '[]')); } catch {}
+  const P = $('cPal'); P.textContent = '';
+  $('palLbl').hidden = !pal.length;
+  pal.forEach(h => P.append(swatchBtn(h, 'Saved', () => {
+    if (!frozen) setFrozen(true);
+    const rgb = fromHex(h); col = { rgb, hex: h, hsl: hsl(rgb), lrv: lrv(rgb) }; lastColUi = 0; showColor(); draw();
+    chip('Loaded ' + h + ' · tap Resume to scan again');
+  })));
+  if (pal.length) { const c = document.createElement('button'); c.type = 'button'; c.textContent = '✕'; c.setAttribute('aria-label', 'Clear palette'); c.style.cssText = 'background:none;color:#fff;font-size:18px'; c.addEventListener('click', () => { store.set('palette', '[]'); drawPalette(); }); P.append(c); }
+}
+$('cSave').addEventListener('click', () => {
+  if (!col) return;
+  let pal = []; try { pal = JSON.parse(store.get('palette', '[]')); } catch {}
+  pal = [col.hex, ...pal.filter(x => x !== col.hex)].slice(0, 24);
+  store.set('palette', JSON.stringify(pal)); drawPalette(); chip('Saved ' + col.hex); setTimeout(() => chip(''), 1500);
+});
+$('cCopy').addEventListener('click', () => col && copyHex(col.hex));
+
+function calText(){
+  const p = $('cCal'); p.textContent = '';
+  if (gains) {
+    p.append('White calibrated for this light.');
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Reset';
+    b.addEventListener('click', () => { gains = null; store.set('white', 'null'); smooth = null; calText(); sampleNow(); });
+    p.append(b);
+  } else p.append('For true colors: aim at white paper in the same light, tap White ref.');
+}
+$('cWhite').addEventListener('click', () => {
+  if (!vid.videoWidth) return;
+  const L = rawSample(), t = Math.max(...L);
+  if (t < 0.05) { chip('Too dark to calibrate. Add light.'); return; }
+  if (Math.max(...L) / Math.min(...L) > 2.2) { chip('That does not look white. Aim at white paper.'); return; }
+  gains = L.map(v => t / Math.max(v, 1e-4));
+  store.set('white', JSON.stringify(gains)); smooth = null; calText(); sampleNow();
+  chip('Calibrated. Now aim at your color.'); setTimeout(() => chip(''), 2000);
+});
+
+$('cMatch').addEventListener('click', async () => {
+  if (!col) return;
+  const c = col; setFrozen(true);
+  sheetCtx = { kind: 'color', hex: c.hex, lrv: c.lrv };
+  openSheet({ tag: 'Paint match', title: 'Asking Claude…', body: '' });
+  const [L, A, B] = lab(c.rgb).map(v => Math.round(v));
+  const prompt = `A phone camera measured a wall/surface color: ${c.hex} (CIELAB ${L}, ${A}, ${B}; LRV about ${c.lrv}; ${gains ? 'white-balance calibrated with white paper' : 'NOT white-balance calibrated, so it may be shifted by lighting'}).
+Suggest the 5 closest real, currently sold interior paint colors from widely available brands (e.g. Sherwin-Williams, Benjamin Moore, Behr, Dulux, Farrow & Ball, Tikkurila, Caparol). Then suggest 1 trim/ceiling color and 2 accent colors that go well with it.
+Reply with ONLY a JSON object, no markdown:
+{"summary":"1-2 sentences describing the color and its undertone","matches":[{"brand":"","name":"","code":"","hex":"#RRGGBB","note":"how it differs, e.g. slightly warmer"}],"pairings":[{"role":"Trim","brand":"","name":"","code":"","hex":"#RRGGBB"}]}
+Use your best knowledge of each paint's published color; if unsure of a code, leave it empty.`;
+  try {
+    const txt = await askClaude(prompt, null, 1400);
+    const j = JSON.parse((txt.match(/\{[\s\S]*\}/) || ['{}'])[0]);
+    openSheet({ tag: 'Paint match', title: 'Closest paints to ' + c.hex, body: String(j.summary || '') + '\n\nCamera colors shift with light: always check a real paint chip or sample pot on your wall before buying.' });
+    const ul = $('sList'), safe = h => /^#[0-9a-f]{6}$/i.test(h || '') ? h : '#888888';
+    const row = (m, extra) => {
+      const li = document.createElement('li'), i = document.createElement('i'), d = document.createElement('div'), b = document.createElement('b'), s = document.createElement('small');
+      i.style.background = safe(m.hex);
+      b.textContent = [m.brand, m.name].filter(Boolean).map(String).join(' · ') + (m.code ? ` (${m.code})` : '');
+      s.textContent = [extra, safe(m.hex), m.note].filter(Boolean).map(String).join(' · ');
+      d.append(b, s); li.append(i, d); li.addEventListener('click', () => copyHex(safe(m.hex))); ul.append(li);
+    };
+    const mine = document.createElement('li'), mi = document.createElement('i'), md = document.createElement('div'), mb = document.createElement('b'), ms = document.createElement('small');
+    mi.style.background = c.hex; mb.textContent = 'Your color'; ms.textContent = `${c.hex} · LRV ${c.lrv}`; md.append(mb, ms); mine.append(mi, md); ul.append(mine);
+    const h1 = document.createElement('h3'); h1.textContent = 'Closest paints'; ul.append(h1);
+    (Array.isArray(j.matches) ? j.matches : []).slice(0, 6).forEach(m => row(m || {}));
+    if (Array.isArray(j.pairings) && j.pairings.length) {
+      const h2 = document.createElement('h3'); h2.textContent = 'Goes well with'; ul.append(h2);
+      j.pairings.slice(0, 4).forEach(m => row(m || {}, String(m?.role || '')));
+    }
+  } catch (e) {
+    if (e?.quiet) { $('sheet').classList.remove('open'); return; }
+    openSheet({ tag: 'Paint match', title: 'Could not get a match', body: String(e?.message || e) });
+  }
+});
+drawPalette(); calText();
 
 /* ---------- settings ---------- */
 function openSettings(msg){
